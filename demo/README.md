@@ -146,6 +146,45 @@ Objects you can use are apple, ball, banana, book, bottle, can, cup, glasses cas
 orange, pen, phone, remote, soap, sponge, toy block and watch. myBuddy's table leaves out book,
 glasses case, remote and bottle, because they are too large for the small arm.
 
+### Skills and tabletop exercises
+
+Two multi-step skills and five tabletop exercises run on the same physics. Each step is one
+cycle of a small CoNSA mind (`consa.core.entities.CycleMind`) with four codelets: Perceive
+(remember: the camera finds the item), Rules (apply: refuse an item out of reach, empty the hand
+before a new grasp), Execute (apply: the step's motor action) and Monitor (analyze: check the
+step with the robot's own sensing, then look again and retry once).
+
+Get the objects once: `python get_assets.py --tasks` (9 YCB scans, about 50 MB, converted on
+your computer; needs `pip install coacd`). Then:
+
+```
+python work/skills/skill_run.py --list
+python work/skills/skill_run.py --skill set_the_table --robot ur5 --seed 0 --out out/table.pkl
+python work/skills/skill_run.py --skill medicine_tray --robot baxter --seed 0 --out out/tray.pkl
+python work/skills/ex_run.py --exercise sort_by_colour --robot ur5 --seed 0 --out out/colour.pkl
+```
+
+| Name | What the robot does | Robots |
+|---|---|---|
+| `set_the_table` | puts the mug, the glass and the spoon on their places | UR5, Baxter |
+| `medicine_tray` | puts the pill bottle and the pill box in the tray, then hands over the glass | UR5, Baxter; myBuddy (pill box only) |
+| `sort_by_category` | food items in one bin, the rest in the other | all |
+| `sort_by_colour` | warm-coloured items in one bin, the rest in the other | all |
+| `match_to_sample` | the copy of each sample item on the mat in front of it; the odd item stays | all |
+| `finished_box` | items taken left to right into the finished box | all |
+| `follow_order` | three named items on slots 1, 2, 3 in the order given | all |
+
+On seeds 0 to 2, `set_the_table` and `medicine_tray` finish 3 of 3 times on UR5 and Baxter,
+and `medicine_tray` finishes 2 of 3 on myBuddy. On UR5 seed 0, 4 of the 5 exercises finish;
+`finished_box` stops at an item that is out of the arm's reach, as the reach rule says it should.
+The exercises copy the layout of structured tabletop tasks described in the special-education
+literature (items on the left, a finished box on the right). Here they are a simulation demo of
+multi-step tasks only. They make no claim about teaching or helping any learner.
+
+Skill steps are listed in `work/skills/demo_skills.json`. You can add your own skills as `.json`
+files in `work/skills/local_skills/`; the runner reads them too, and that folder is not part of
+the repository.
+
 ## 4. What is real and what is drawn (say this in class)
 
 * **Real:** the CoNSA agent from this repository, `consa.robotics.ReferenceAgent`, with its
@@ -193,7 +232,9 @@ class_demo.py        asks the questions, then runs:
                             memory write and physics frame to out/*_run.pkl
   work/video/render_log2.py the conversation view (room, person, voices) from the log
   work/video/flow_video.py  the data-flow view on the architecture diagram, from the log
-work/sim/            MuJoCo scene, arm models, grasp planner, camera; consa_world.py makes it a CoNSA world
+work/sim/            MuJoCo scene, arm models, grasp planner, camera; consa_world.py makes it a CoNSA world;
+                     tasks.py and scene_ycb.py add bins, slots and the small objects for the skills
+work/skills/         skill_run.py (the two skills), ex_run.py and exercises.py (the five exercises)
 work/vis/            drawing: robot meshes over the physics arm, Robotiq gripper, the person, the room
 work/fig/            the architecture diagram
 get_assets.py        downloads the drawings listed in assets_manifest.tsv (source, version, checksum)
@@ -215,5 +256,6 @@ from their original sources, and each folder keeps its licence file:
 * Robotiq 2F-85 model from MuJoCo Menagerie (BSD, from ROS-Industrial).
 * MakeHuman 1.x base mesh, targets and rig (CC0).
 * Piper voices: LJSpeech (public domain) and LibriTTS-R (CC BY 4.0).
-* Optional: YCB object set meshes (CC BY 4.0; Calli et al., 2015).
+* Optional: YCB object set meshes (CC BY 4.0; Calli et al., 2015), for the drawn fruit and,
+  with `--tasks`, the objects of the exercises (converted with CoACD, MIT).
 * Room textures (`work/video/*.png`) were made for this project.

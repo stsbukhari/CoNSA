@@ -96,3 +96,38 @@ def test_a_word_naming_its_own_object_is_one_direct_mention():
     from consa.representation.semantic import InMemorySemanticNetwork
     net = InMemorySemanticNetwork([("watch", "RelatedTo", "tv", 1.0), ("time", "RelatedTo", "watch", 1.5)])
     assert net.paths("watch", "watch") == [[("watch", "Same", "watch", 1.0)]]
+
+
+# ---------------------------------------------------------------- skills and tabletop exercises
+SKILLS_DIR = os.path.join(DEMO, "work", "skills")
+TASK_ASSETS = os.path.join(DEMO, "work", "sim", "assets", "ycb")
+
+
+def test_demo_skills_file_is_complete():
+    d = json.load(open(os.path.join(SKILLS_DIR, "demo_skills.json"), encoding="utf-8"))
+    names = {s["name"] for s in d["skills"]}
+    assert names == {"set_the_table", "medicine_tray"}
+    ex = json.load(open(os.path.join(SKILLS_DIR, "kr", "consa_skills.json"), encoding="utf-8"))
+    assert {s["name"] for s in ex["skills"]} == {"sort_by_category", "sort_by_colour", "match_to_sample",
+                                                  "finished_box", "follow_order"}
+    for s in d["skills"]:
+        for st in s["steps"]:
+            assert st["do"] in d["primitives"] or st["do"] == "put", st
+
+
+def _have_task_assets():
+    return all(os.path.exists(os.path.join(TASK_ASSETS, k, "asset.json")) for k in ("strawberry", "cup", "glass", "pill_box"))
+
+
+@pytest.mark.skipif(not (_can_draw() and _have_task_assets()),
+                    reason="needs MuJoCo drawing and the task objects (python demo/get_assets.py --tasks)")
+@pytest.mark.parametrize("cmd", [["skill_run.py", "--skill", "set_the_table", "--robot", "ur5"],
+                                 ["skill_run.py", "--skill", "medicine_tray", "--robot", "baxter"],
+                                 ["ex_run.py", "--exercise", "sort_by_category", "--robot", "ur5"]])
+def test_skill_and_exercise_on_the_physics(tmp_path, cmd):
+    import pickle
+    out = str(tmp_path / "run.pkl")
+    subprocess.run([sys.executable, os.path.join(SKILLS_DIR, cmd[0]), *cmd[1:], "--seed", "0", "--out", out, "--quiet"],
+                   check=True, timeout=600)
+    L = pickle.load(open(out, "rb"))
+    assert L["complete"], L["status"]

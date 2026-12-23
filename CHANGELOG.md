@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Class demo: two multi-step skills (set the table, medicine tray) and five tabletop exercises
+  (sort by category, sort by colour, match to sample, finished box, follow an order), each step one
+  cycle of a CycleMind with Perceive, Rules, Execute and Monitor; `get_assets.py --tasks`.
+
 - Class demo: new drawn people with loose, modest clothes (a separate tunic that falls from the chest,
   sleeves to the wrist, looser trousers); one more MakeHuman target is downloaded (CC0).
 

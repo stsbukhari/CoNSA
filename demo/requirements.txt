@@ -10,3 +10,4 @@ pycollada>=0.8       # .dae robot meshes (0.9.3)
 opencv-python>=4.8   # the live window (5.1); on a server without a screen use opencv-python-headless
 piper-tts>=1.2       # the two synthetic voices (1.9.2)
 imageio-ffmpeg>=0.4  # saving videos when ffmpeg is not installed (0.8.2)
+coacd>=1.0           # only for get_assets.py --tasks: converts the YCB scans once (1.0.14)

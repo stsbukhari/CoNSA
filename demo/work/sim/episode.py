@@ -131,3 +131,27 @@ class Sim:
         a.open_gripper(300)
         a.go_home()
         return ("handed_over" if held else "dropped"), info
+
+
+SELFCHECK_SCENE = (["book", "remote", "glasses case", "phone"], 23)
+
+
+def render_selfcheck(tol_mm=3.0, verbose=True):
+    """Render one fixed scene and compare the camera's measurements with reference values made in
+    the cloud. Stops the run if the camera measures wrongly on this computer (wrong graphics
+    driver or settings), so no results are written from a broken camera."""
+    ref = {"book": (790, 76.3), "remote": (293, 40.0), "glasses case": (272, 52.3), "phone": (509, 72.6)}
+    labels, seed = SELFCHECK_SCENE
+    sim = Sim("ur5", labels, seed=seed)
+    bad = []
+    for o in sim.objects():
+        pts, npx, _ = sim.perceive(o["name"])
+        c = G.plan_grasps(pts, sim.table_z)
+        w = 1000 * min(k["width"] for k in c) if c else float("inf")
+        rpx, rw = ref[o["label"]]
+        if abs(w - rw) > tol_mm or abs(npx - rpx) > 0.05 * rpx:
+            bad.append(f"{o['label']}: {npx} px, {w:.1f} mm (expected about {rpx} px, {rw} mm)")
+    if bad:
+        raise RuntimeError("Camera self-check failed, results would be wrong on this computer: " + "; ".join(bad))
+    if verbose:
+        print("camera self-check passed", flush=True)

@@ -1,0 +1,30 @@
+{
+ "label": "ConsaSkill",
+ "provenance": "hand-written for CoNSA (A9); not learned; no connection to the Skill nodes in the lab Neo4j store",
+ "source": "structured tabletop exercises after work-system task layouts (items on the left, finished box on the right) described in the autism-education literature; non-clinical, no students involved",
+ "primitives": {
+  "locate":  "camera mask of the item; centroid, pixel count and mean colour",
+  "grasp":   "top-down parallel-jaw grasp from the located points, then lift",
+  "place":   "carry the held item over the target, lower, open, retreat"
+ },
+ "step_tests": {
+  "grasp": "both finger pads touch the item and the fingers stop apart (gripper sensors)",
+  "place": "camera sees the item inside the target region after the arm retreats"
+ },
+ "skills": [
+  {"name": "sort_by_category", "goal": "each item in the bin of its category (food / not food)",
+   "targets": "bin_food, bin_other", "item_target": "food or not food, from the item's ontology class"},
+  {"name": "sort_by_colour", "goal": "each item in the bin of its colour group (warm colours / other)",
+   "targets": "bin_warm, bin_other", "item_target": "colour group from the camera's mean hue and saturation"},
+  {"name": "match_to_sample", "goal": "the copy of each sample item on the mat in front of that sample; the odd item stays",
+   "targets": "mat_0, mat_1", "item_target": "mat of the sample with the same object class"},
+  {"name": "finished_box", "goal": "items taken left to right and each put in the finished box",
+   "targets": "bin_finished", "item_target": "bin_finished; order = left to right as seen"},
+  {"name": "follow_order", "goal": "the three named items on slots 1, 2, 3 in the order given; the extra item stays",
+   "targets": "slot_0, slot_1, slot_2", "item_target": "slot k for the k-th named item"}
+ ],
+ "rules": {
+  "X1_reach": "IF target_item(o) AND distance(o, base) > reach_envelope(robot, direction(o)) + 2 cm THEN out_of_reach(o): refuse o",
+  "X2_hand_empty": "IF next_step = grasp AND holding(robot) THEN release first"
+ }
+}

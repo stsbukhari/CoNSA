@@ -1,5 +1,6 @@
 # downloaded by get_assets.py, never committed
-assets/
+/assets/
+work/sim/assets/ycb/
 work/video/objmesh/
 # made on the first run
 work/vis/mesh_*/

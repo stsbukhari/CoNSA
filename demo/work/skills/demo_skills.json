@@ -1,0 +1,217 @@
+{
+ "label": "ConsaSkill",
+ "provenance": "hand-written for the CoNSA class demo; not an experiment and not used in any paper; no connection to the Skill nodes in the lab Neo4j store",
+ "primitives": {
+  "locate": "camera only: mask centroid of the item",
+  "grasp": "top-down grasp from the grasp planner, then lift",
+  "place": "carry over the target, lower, open, retreat",
+  "press": "move the gripper tip onto a marked point and back (the button's effect is drawn only)",
+  "hand_over": "carry the held item to the hand-over point and hold it there",
+  "drawn": "nothing moves in the physics: an effect the simulation cannot model (liquid, heat, a motor) is drawn and labelled as drawn"
+ },
+ "step_tests": {
+  "grasp": "both pads touch the item and the fingers stop apart (gripper sensing)",
+  "place": "the camera sees the item inside the target region",
+  "press": "the gripper tip reached the point within 1.5 cm (joint encoders)",
+  "hand_over": "pads still touch the item at the hand-over point"
+ },
+ "rules": {
+  "X1_reach": "an item outside the arm's reach envelope is refused",
+  "X2_hand_empty": "the hand must be empty before a new grasp"
+ },
+ "skills": [
+  {
+   "name": "set_the_table",
+   "title": "Set the table",
+   "goal": "mug, glass and spoon on their marked places at the person's seat",
+   "request": "Could you set my place for breakfast, please?",
+   "objects": {
+    "mug": [
+     "mug"
+    ],
+    "glass": [
+     "glass"
+    ],
+    "spoon": [
+     "spoon"
+    ]
+   },
+   "layout": {
+    "mug": [
+     0.3,
+     0.42
+    ],
+    "glass": [
+     0.5,
+     0.42
+    ],
+    "spoon": [
+     0.7,
+     0.42
+    ]
+   },
+   "fixtures": [
+    {
+     "name": "place_mug",
+     "kind": "slot",
+     "at": [
+      0.35,
+      0.7
+     ]
+    },
+    {
+     "name": "place_glass",
+     "kind": "slot",
+     "at": [
+      0.55,
+      0.74
+     ]
+    },
+    {
+     "name": "place_spoon",
+     "kind": "slot",
+     "at": [
+      0.72,
+      0.66
+     ]
+    }
+   ],
+   "names": {
+    "place_mug": "mug's place",
+    "place_glass": "glass's place",
+    "place_spoon": "spoon's place"
+   },
+   "drawn_txt": "nothing",
+   "steps": [
+    {
+     "do": "put",
+     "item": "mug",
+     "to": "place_mug",
+     "say": "The mug goes here."
+    },
+    {
+     "do": "put",
+     "item": "glass",
+     "to": "place_glass",
+     "say": "The glass next to it."
+    },
+    {
+     "do": "put",
+     "item": "spoon",
+     "to": "place_spoon",
+     "say": "And the spoon."
+    }
+   ],
+   "dialogue": {
+    "plan": "I will put the mug, the glass and the spoon on their places.",
+    "thanks": "Thank you, that's perfect.",
+    "fail_reply": "Never mind, thank you for trying."
+   }
+  },
+  {
+   "name": "medicine_tray",
+   "title": "Prepare the medicine tray",
+   "goal": "the morning medicines in the tray, then the tray's water glass handed over",
+   "request": "It's time for my morning medicine. Could you get it ready?",
+   "objects": {
+    "med1": [
+     "pill bottle"
+    ],
+    "med2": [
+     "pill box"
+    ],
+    "glass": [
+     "glass"
+    ]
+   },
+   "layout": {
+    "med1": [
+     0.3,
+     0.42
+    ],
+    "med2": [
+     0.5,
+     0.42
+    ],
+    "glass": [
+     0.72,
+     0.42
+    ]
+   },
+   "fixtures": [
+    {
+     "name": "tray",
+     "kind": "bin",
+     "at": [
+      0.4,
+      0.7
+     ],
+     "look": {
+      "shape": "square",
+      "wall": 0.015,
+      "rgba": "0.35 0.55 0.75 1"
+     }
+    }
+   ],
+   "names": {
+    "tray": "medicine tray"
+   },
+   "drawn_txt": "the water",
+   "steps": [
+    {
+     "do": "put",
+     "item": "med1",
+     "to": "tray",
+     "say": "The {med1} goes in the tray."
+    },
+    {
+     "do": "put",
+     "item": "med2",
+     "to": "tray",
+     "say": "And the pill box."
+    },
+    {
+     "do": "hand_over",
+     "item": "glass",
+     "say": "Here is some water to take them with."
+    }
+   ],
+   "dialogue": {
+    "plan": "I will put your pill bottle and pill box in the medicine tray and bring you a glass of water.",
+    "thanks": "Thank you.",
+    "fail_reply": "Never mind, thank you for trying."
+   },
+   "per_robot": {
+    "mybuddy": {
+     "why": "myBuddy 280 reaches only two small table patches and lifts only low items over to the other side, so it uses one pill box",
+     "objects": {
+      "med1": [
+       "pill box"
+      ],
+      "glass": [
+       "glass"
+      ]
+     },
+     "xy": {
+      "med1": [
+       0.14,
+       0.1
+      ],
+      "glass": [
+       0.08,
+       0.15
+      ],
+      "tray": [
+       0.1,
+       -0.13
+      ]
+     },
+     "skip_steps": [
+      1
+     ],
+     "plan": "I will put your pill box in the medicine tray and bring you a glass of water."
+    }
+   }
+  }
+ ]
+}
