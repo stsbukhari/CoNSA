@@ -66,7 +66,9 @@ K.LOOK.clear(); K.LOOK.update(L.get("look", {}))     # the same container shapes
 def phys_xml():
     """The physics scene exactly as skill_run built it (same objects, bins and slots)."""
     xml = Y.scene_xml(robot, L["sim_objs"])
-    extra = "".join(T.bin_xml(n, xy, L["bin_half"], ".25 .45 .75 1" if k == 0 else ".85 .55 .2 1") for k, (n, xy) in enumerate(L["bins"].items()))
+    blue, orange = ".25 .45 .75 1", ".85 .55 .2 1"
+    col = lambda k, n: orange if n == "bin_warm" else (blue if ("bin_warm" in L["bins"] and n == "bin_other") else (blue if k == 0 else orange))
+    extra = "".join(T.bin_xml(n, xy, L["bin_half"], col(k, n)) for k, (n, xy) in enumerate(L["bins"].items()))
     extra += "".join(T.slot_xml(n, xy) for n, xy in L["slots"].items())
     return xml.replace("  </worldbody>", extra + "\n  </worldbody>", 1)
 
@@ -146,9 +148,10 @@ PERSONA = PSN.by_id(A.person) if A.person else PSN.ROSTER[sum(map(ord, sk["name"
 stg = ST.Stage(robot, L["sim_objs"], phys, ho, persona=PERSONA, seed=sum(map(ord, sk["name"])),
                base_xml=base, extra=(machine_xml()[0] + SHELL_A, machine_xml()[1] + POUR + "".join(FIX_LIQ) + SHELL_B))
 m, PER = stg.m, stg.person
+GLASS_OBJ = {so["name"] for so in L["sim_objs"] if so["label"] == "glass"}
 for gi in range(m.ngeom):                 # the glass is see-through; a machine bowl looks like a bowl
     bn = m.body(m.geom_bodyid[gi]).name
-    if cup_obj and bn == cup_obj and m.geom_group[gi] != 3 and not m.geom(gi).name.startswith("lq_") and L["roles"].get("cup") == "glass":
+    if bn in GLASS_OBJ and not m.geom(gi).name.startswith("lq_"):
         m.geom_rgba[gi] = [0.85, 0.92, 0.97, 0.35]
     if L.get("look", {}).get(bn, {}).get("shape") == "round" and m.geom_type[gi] == mujoco.mjtGeom.mjGEOM_BOX:
         m.geom_rgba[gi][3] = 0.0           # physics wall pieces: the smooth drawn tube stands in their place

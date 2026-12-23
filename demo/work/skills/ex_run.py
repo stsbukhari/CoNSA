@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "sim")); sys.path.insert(0, HERE)
 import numpy as np            # noqa: E402
 import exercises as EX        # noqa: E402
 
-BIN_NAMES = {"bin_food": "blue box", "bin_other": "orange box", "bin_warm": "blue box", "bin_finished": "finished box",
+BIN_NAMES = {"bin_food": "blue box", "bin_other": "orange box", "bin_warm": "orange box", "bin_finished": "finished box",
              "mat_0": "left mat", "mat_1": "right mat", "slot_0": "first mark", "slot_1": "second mark", "slot_2": "third mark"}
 TITLES = {"sort_by_category": "Sort by category", "sort_by_colour": "Sort by colour", "match_to_sample": "Match to sample",
           "finished_box": "Finished box", "follow_order": "Follow an order"}
@@ -32,7 +32,7 @@ def request(ex, plan, leave, sim):
     if ex == "sort_by_category":
         return "Could you sort these for me? Food goes in the blue box, everything else in the orange box."
     if ex == "sort_by_colour":
-        return "Please sort them by colour: red, orange and yellow things in the blue box, the rest in the orange box."
+        return "Please sort them by colour: red, orange and yellow things in the orange box, the rest in the blue box."
     if ex == "match_to_sample":
         return "Can you put each object on the mat that shows the same object? Leave anything that has no match."
     if ex == "finished_box":
@@ -86,7 +86,7 @@ def run(ex, robot, seed, out=None, quiet=False):
         role = f"item{k}"
         roles[role], role_obj[role] = p["label"], p["name"]
         tgt = p.get("chosen") or p["target"]
-        steps.append(dict(do="put", item=role, to=tgt, say=f"The {p['label']} goes {'on' if tgt.startswith(('mat', 'slot')) else 'in'} the {BIN_NAMES.get(tgt, tgt)}."))
+        steps.append(dict(do="put", item=role, to=tgt, say=f"The {p['label']} goes {'on' if tgt.startswith(('mat', 'slot')) else 'in'} the {('blue box' if ex == 'sort_by_colour' and tgt == 'bin_other' else BIN_NAMES.get(tgt, tgt))}."))
         rows = [s for s in r.steps if s["item"] == p["label"]]
         places = [s for s in rows if s["step"] == "place"]
         refused = any(s["step"] == "refuse" for s in rows)
@@ -103,7 +103,7 @@ def run(ex, robot, seed, out=None, quiet=False):
             role = f"other_{nm}"; roles[role], role_obj[role] = lab, nm; objects[role] = [lab]
     complete = all(s["ok"] for s in status)
     skill = dict(name=ex, title=TITLES[ex], goal="tabletop exercise (A9)", request=request(ex, plan, leave, sim),
-                 objects=objects, steps=steps, names=BIN_NAMES, footer=FOOTER, kind="exercise",
+                 objects=objects, steps=steps, names=dict(BIN_NAMES, **({'bin_other': 'blue box'} if ex == 'sort_by_colour' else {})), footer=FOOTER, kind="exercise",
                  dialogue=dict(plan="I will do it one item at a time and check each step with my camera and gripper.",
                                thanks="Well done, thank you.", fail_reply="That's all right, thank you."))
     if info.get("far"):
