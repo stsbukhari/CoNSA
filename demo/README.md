@@ -18,6 +18,8 @@ object. *Evaluate* stores the person's feedback in episodic memory. The next tim
 
 ![Three of the six drawn people, with the UR5](../docs/images/demo_conversation.jpg)
 
+![Data-flow view](../docs/images/demo_data_flow.jpg)
+
 ---
 
 ## 1. What you need
