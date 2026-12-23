@@ -98,7 +98,7 @@ def _smooth01(x, a, b):
     t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 
 
-UPPER = ("spine", "clavicle", "breast", "shoulder", "upperarm", "lowerarm01", "neck01")
+UPPER = ("spine", "clavicle", "breast", "shoulder", "upperarm", "lowerarm", "wrist", "neck01")   # long sleeves to the wrist
 LOWER = ("pelvis", "upperleg", "lowerleg", "root")
 FEET = ("foot", "toe")
 
@@ -115,6 +115,8 @@ class Person:
         tg = [(f"{T}/universal-{gender}-young-averagemuscle-averageweight.target", 1.0 - old),
               (f"{T}/universal-{gender}-old-averagemuscle-averageweight.target", old)]
         tg += [(f"{T}/{r}-{gender}-young.target", w * (1 - old)) for r, w in race.items()]
+        if gender == "female":
+            tg += [(f"{MH}/targets/breast/female-young-averagemuscle-averageweight-mincup-averagefirmness.target", 1.0)]
         tg += [(f"{T}/{r}-{gender}-old.target", w * old) for r, w in race.items()]
         self.gender = gender; self.rng = np.random.default_rng(seed)
         hair_style = hair_style or ("short" if gender == "male" else "bob")
@@ -195,14 +197,70 @@ class Person:
         sk_ = tuple(skin) + (1,)
         under = anyin(body, LOWER + ("spine05", "spine04"))
         self.parts = [("skin", body[~under], 0.0, sk_), ("under", body[under], 0.0, tuple(trousers) + (1,)), ("shirt", shirtT, 0.010, tuple(shirt) + (1,)),
-                      ("trousers", tights, 0.006, tuple(trousers) + (1,)), ("shoes", shoeT, 0.006, (0.09, 0.08, 0.08, 1)),
+                      ("trousers", tights, 0.026, tuple(trousers) + (1,)), ("shoes", shoeT, 0.006, (0.09, 0.08, 0.08, 1)),
                       ("hair", hairT, 0.010, tuple(hair) + (1,)), ("eyes", eyes, 0.0, (0.93, 0.92, 0.90, 1)),
                       ("iris", iris, 0.0005, (0.20, 0.12, 0.07, 1)), ("brows", brow, 0.0015, tuple(hair) + (1,))]
+        self.n_body = len(self.rest)
+        self._add_tunic()
+        self.parts.insert(3, ("tunic", self.tunicT, 0.0, tuple(shirt) + (1,)))
         self.hair_scale = None
         self._body = body
         self.state = dict(hand=None, look=None, jaw=0.0, elbow_hint=np.array([0, -0.5, -1.0]), t=0.0, gesture=0.0, nod=0.0, lean=0.0)
         self.phase = self.rng.uniform(0, 2 * np.pi, 6)
         self.V = None
+
+    def _add_tunic(self):
+        """A loose tunic as its own mesh: smooth rings round the torso that fall straight down from the chest
+        (no waist, no body contour), skinned with the weights of the nearest torso vertex."""
+        from scipy.ndimage import gaussian_filter
+        V = self.rest; dm = self.dom
+        tor = np.array([any(d.startswith(k) for k in ("spine", "breast", "pelvis", "root", "clavicle")) for d in dm])
+        z_top = min(self.bones["clavicle.L"]["head"][2], self.bones["clavicle.R"]["head"][2]) - 0.012
+        z_bot = -0.10
+        P = V[tor & (V[:, 2] > z_bot - 0.02) & (V[:, 2] < z_top + 0.02)]
+        nz, nt = 36, 64
+        zs = np.linspace(z_bot, z_top, nz)
+        cx = np.array([np.median(P[np.abs(P[:, 2] - z) < 0.02, 0]) for z in zs])
+        cx = gaussian_filter(cx, 2, mode="nearest")
+        th = np.linspace(-np.pi, np.pi, nt, endpoint=False)
+        # smooth egg-shaped rings (pure ellipse halves): no bumps of any kind can show
+        xf, xb, bl = np.zeros(nz), np.zeros(nz), np.zeros(nz)
+        for j, z in enumerate(zs):
+            Q = P[np.abs(P[:, 2] - z) < 0.015]
+            xf[j] = Q[:, 0].max(); xb[j] = Q[:, 0].min(); bl[j] = np.abs(Q[:, 1]).max()
+        xf = np.maximum.accumulate(xf[::-1])[::-1]                   # the front falls straight from the chest
+        bl = np.maximum.accumulate(bl[::-1])[::-1]                   # and the sides from the widest point
+        xf = gaussian_filter(xf, 2.5, mode="nearest") + 0.02
+        xb = gaussian_filter(xb, 2.5, mode="nearest") - 0.02
+        bl = gaussian_filter(bl, 2.5, mode="nearest") + 0.02
+        cx = (xf + xb) / 2; af = ab = (xf - xb) / 2
+        A_ = np.where(np.cos(th)[:, None] > 0, af[None, :], ab[None, :])
+        X = cx[None, :] + A_ * np.cos(th)[:, None]; Y_ = bl[None, :] * np.sin(th)[:, None]; Z = np.broadcast_to(zs, X.shape)
+        R = None
+        G = np.stack([X, Y_, np.asarray(Z)], -1).reshape(-1, 3)                 # index i * nz + j
+        faces = []
+        for i in range(nt):
+            i2 = (i + 1) % nt
+            for j in range(nz - 1):
+                a, b, c, d = i * nz + j, i2 * nz + j, i2 * nz + j + 1, i * nz + j + 1
+                faces += [(a, b, c), (a, c, d)]
+        faces = np.array(faces)
+        # skin: weights of the nearest torso vertex
+        from scipy.spatial import cKDTree
+        ti = np.where(tor)[0]; kd = cKDTree(V[ti])
+        dist, nn = kd.query(G, k=16)                                   # smooth skinning: weights averaged over 16 neighbours
+        wk = 1.0 / (dist + 0.01); wk /= wk.sum(1, keepdims=True)
+        base = len(V)
+        nbn = len(self.order)
+        Wd = np.zeros((len(V), nbn)); np.add.at(Wd, (self.Wv, self.Wb), self.Ww)
+        WG = np.einsum("gk,gkb->gb", wk, Wd[ti[nn]])
+        gi, bi = np.nonzero(WG > 1e-4)
+        self.Wv = np.concatenate([self.Wv, base + gi]); self.Wb = np.concatenate([self.Wb, bi])
+        wv = WG[gi, bi]; wsum = np.bincount(gi, wv, len(G)); self.Ww = np.concatenate([self.Ww, wv / wsum[gi]])
+        nn = nn[:, 0]
+        self.rest = np.vstack([V, G])
+        self.dom = np.concatenate([dm, dm[ti[nn]]])
+        self.tunicT = faces + base
 
     # ------------------------------------------------------------------ posing
     def _pose_mats(self):
@@ -373,12 +431,12 @@ class Person:
             self._R = {name: (self._ramp(T, np.arange(self.clipM[name].shape[0]), 4) if name in self.clipM else self._ramp(T, np.unique(T)))
                        for name, T, off, _ in self.parts if name in ("hair", "shirt", "trousers")}
         if not hasattr(self, "_L"):
-            self._L = {name: self._lap(T, np.unique(T)) for name, T, off, _ in self.parts if name in ("shirt",)}
+            self._L = {name: self._lap(T, np.unique(T)) for name, T, off, _ in self.parts if name in ("shirt", "trousers")}
         Nb = None
         for name, T, off, _ in self.parts:
             if name in self.clipM:
-                M = self.clipM[name]; idx = np.arange(M.shape[0]); P = M @ V
-                if Nb is None: Nb = _normals(V, self.parts[0][1] if False else self._body)
+                M = self.clipM[name]; idx = np.arange(M.shape[0]); P = M @ V[:M.shape[1]]
+                if Nb is None: Nb = _normals(V, self._body)[:M.shape[1]]
                 N = M @ Nb; N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
                 sc = (0.0012 + (off - 0.0012) * self._R[name])[:, None] if name in self._R else off
                 P = P + sc * N
@@ -389,7 +447,7 @@ class Person:
                 sc = (-0.002 + (off + 0.002) * self._R[name])[:, None] if name in self._R else off
                 P = P + sc * _normals(V, T)[idx]
             if name in self._L:
-                for k in range(16):           # Taubin smoothing: removes body detail without shrinking
+                for k in range(30):           # Taubin smoothing: removes body detail without shrinking
                     lam = 0.5 if k % 2 == 0 else -0.53
                     P = P + lam * (self._L[name] @ P - P)
             out.append((name, idx, P))

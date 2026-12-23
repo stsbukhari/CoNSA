@@ -16,9 +16,7 @@ Run the same request twice to watch the robot learn. The first time it may bring
 object. *Evaluate* stores the person's feedback in episodic memory. The next time,
 *Understand* recalls the feedback and the robot brings the right one.
 
-![Conversation view](../docs/images/demo_conversation.jpg)
-
-![Data-flow view](../docs/images/demo_data_flow.jpg)
+![Three of the six drawn people, with the UR5](../docs/images/demo_conversation.jpg)
 
 ---
 

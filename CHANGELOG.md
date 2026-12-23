@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Class demo: new drawn people with loose, modest clothes (a separate tunic that falls from the chest,
+  sleeves to the wrist, looser trousers); one more MakeHuman target is downloaded (CC0).
+
 - Semantic networks: a word that names the object itself now counts as one direct mention.
   Before, it scored through two-hop loops over the object's own neighbours, so "watch" in
   "watch a movie" gave the watch extra evidence.
