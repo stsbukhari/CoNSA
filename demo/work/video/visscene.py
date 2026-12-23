@@ -29,9 +29,10 @@ EXTRA = ('<light pos="1.5 -1.5 2.8" dir="-1 1 -1.6" diffuse=".45 .45 .45" specul
          '<geom type="plane" pos="-1.3 0 1.5" zaxis="1 0 0" size="3 1.5 .1" material="wall" contype="0" conaffinity="0"/>'
          '<geom type="plane" pos="0 1.9 1.5" zaxis="0 -1 0" size="3 1.5 .1" material="wall" contype="0" conaffinity="0"/>')
 MESHMAP = {"apple": "013_apple", "orange": "017_orange", "ball": "056_tennis_ball"}
-def vis_xml(rb, objs):
-    """Render-only copy of the experiment scene: same bodies and joints, nicer looks."""
-    x = S.scene_xml(rb, objs)
+def vis_xml(rb, objs, base=None):
+    """Render-only copy of the experiment scene: same bodies and joints, nicer looks.
+    base: a ready physics scene XML (for example a skill scene with scanned objects and bins)."""
+    x = S.scene_xml(rb, objs) if base is None else base.replace('<quality offsamples="0"/>', '')
     x = x.replace("<worldbody>", VIS + "<worldbody>" + EXTRA, 1)
     x = x.replace('<global offwidth="640" offheight="480"/>', '<global offwidth="1280" offheight="720"/><quality shadowsize="4096"/><headlight ambient=".35 .35 .35" diffuse=".35 .35 .35"/>')
     x = x.replace('size="2 2 .1" rgba=".85 .85 .85 1"', 'size="4 4 .1" material="fl"')
@@ -48,6 +49,8 @@ def vis_xml(rb, objs):
     import re as _re
     assets = []
     for o in objs:
+        if "shape" not in o:      # scanned-object scene: its own textured meshes are already in base
+            continue
         mesh = MESHMAP.get(o["label"])
         if mesh and not os.path.exists(os.path.join(VD, "objmesh", mesh, "extents.npy")):
             mesh = None     # YCB meshes not downloaded (python get_assets.py --ycb): plain material instead

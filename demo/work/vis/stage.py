@@ -82,11 +82,14 @@ def person_place(robot, handover):
 
 
 class Stage:
-    def __init__(self, robot, sim_objs, phys_model, handover, person=True, gripper=True, persona=None, seed=0):
+    def __init__(self, robot, sim_objs, phys_model, handover, person=True, gripper=True, persona=None, seed=0,
+                 base_xml=None, extra=("", "")):
+        """base_xml: physics scene XML to draw (default: the request scene from sim_objs);
+        extra: (assets, worldbody) XML of drawn-only props."""
         self.robot = robot
-        xml = V.vis_xml(robot, sim_objs)
+        xml = V.vis_xml(robot, sim_objs, base=base_xml)
         import scene as S
-        assets, body = "", room_xml() + table_xml(S.TABLE_Z)
+        assets, body = extra[0], room_xml() + table_xml(S.TABLE_Z) + extra[1]
         self.person = None
         if person:
             seat, yaw = person_place(robot, handover)
@@ -105,7 +108,7 @@ class Stage:
                           '<light pos="2.2 1.6 2.2" dir="-1 -0.6 -0.8" diffuse=".22 .24 .28" specular="0 0 0" castshadow="false" directional="true"/>')
         xml = xml.replace('<light pos="-1 1.5 2.5" dir="1 -1 -1.4" diffuse=".25 .25 .27" castshadow="false"/>', '')
         xml = xml.replace('<quality shadowsize="4096"/><headlight ambient=".35 .35 .35" diffuse=".35 .35 .35"/>',
-                          '<quality shadowsize="8192" offsamples="8"/><headlight ambient=".28 .28 .30" diffuse=".18 .18 .18" specular="0 0 0"/><map shadowclip="1.5" shadowscale="0.6"/>')
+                          '<quality shadowsize="%d" offsamples="%d"/>' % ((4096, 2) if os.environ.get("CONSA_PREVIEW") else (8192, 8)) + '<headlight ambient=".28 .28 .30" diffuse=".18 .18 .18" specular="0 0 0"/><map shadowclip="1.5" shadowscale="0.6"/>')
         assets += ROOM.format(VD=VD)
         self.rq = Robotiq() if gripper else None
         if gripper:

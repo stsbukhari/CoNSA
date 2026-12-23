@@ -162,7 +162,13 @@ python work/skills/skill_run.py --list
 python work/skills/skill_run.py --skill set_the_table --robot ur5 --seed 0 --out out/table.pkl
 python work/skills/skill_run.py --skill medicine_tray --robot baxter --seed 0 --out out/tray.pkl
 python work/skills/ex_run.py --exercise sort_by_colour --robot ur5 --seed 0 --out out/colour.pkl
+python work/skills/skill_video.py out/tray.pkl out/tray.mp4     # the video, with the person and voices
+python work/skills/skill_video.py out/tray.pkl --live           # or play it in a window
 ```
+
+`python work/skills/exercises.py --quick` runs the exercises against plain scripts (a script with no
+checks, a script that retries, CoNSA without Monitor, CoNSA without rules) and writes the
+results to `out/`. Set `CONSA_PREVIEW=1` for faster, lower-quality drawing.
 
 | Name | What the robot does | Robots |
 |---|---|---|
@@ -234,7 +240,8 @@ class_demo.py        asks the questions, then runs:
   work/video/flow_video.py  the data-flow view on the architecture diagram, from the log
 work/sim/            MuJoCo scene, arm models, grasp planner, camera; consa_world.py makes it a CoNSA world;
                      tasks.py and scene_ycb.py add bins, slots and the small objects for the skills
-work/skills/         skill_run.py (the two skills), ex_run.py and exercises.py (the five exercises)
+work/skills/         skill_run.py (the two skills), ex_run.py and exercises.py (the five exercises),
+                     skill_video.py (their video)
 work/vis/            drawing: robot meshes over the physics arm, Robotiq gripper, the person, the room
 work/fig/            the architecture diagram
 get_assets.py        downloads the drawings listed in assets_manifest.tsv (source, version, checksum)
