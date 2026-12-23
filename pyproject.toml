@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=61.2"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "consa"
+version = "0.2.0"
+description = "CoNSA (Context-aware Neuro-Symbolic Architecture): a Python toolkit for cognitive architectures in the CST tradition, with a knowledge-representation layer and a reference architecture for cognitive robots."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "LGPL-3.0-or-later" }
+authors = [{ name = "CoNSA authors" }]
+keywords = ["cognitive architecture", "codelets", "global workspace", "knowledge representation",
+            "conceptual graphs", "neuro-symbolic", "cognitive robotics", "CST"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "License :: OSI Approved :: GNU Lesser General Public License v3 or later (LGPLv3+)",
+]
+dependencies = ["cst_python>=0.3.0,<0.4"]
+
+[project.scripts]
+consa = "consa.__main__:main"
+
+[project.optional-dependencies]
+neo4j = ["neo4j>=5"]
+llm = ["torch", "transformers>=4.56", "peft>=0.13"]
+tests = ["pytest>=7"]
+tutorials = ["jupyter", "nbclient>=0.9", "nbformat>=5", "ipykernel"]
+all = ["neo4j>=5", "torch", "transformers>=4.56", "peft>=0.13", "pytest>=7"]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use CoNSA, please cite it as below."
+title: "CoNSA: Context-aware Neuro-Symbolic Architecture, a Python toolkit for cognitive robotics"
+version: 0.2.0
+license: LGPL-3.0-or-later
+type: software
+authors:
+  - name: "CoNSA authors"
+references:
+  - type: article
+    title: "The cognitive systems toolkit and the CST reference cognitive architecture"
+    authors:
+      - family-names: Paraense
+        given-names: André Luis Ogando
+      - family-names: Raizer
+        given-names: Klaus
+      - family-names: de Paula
+        given-names: Suelen Mapa
+      - family-names: Rohmer
+        given-names: Eric
+      - family-names: Gudwin
+        given-names: Ricardo Ribeiro
+    journal: "Biologically Inspired Cognitive Architectures"
+    volume: 17
+    start: 32
+    end: 48
+    year: 2016
+  - type: software
+    title: "CST-Python"
+    authors:
+      - name: "H.IAAC, UNICAMP"
+    doi: 10.5281/zenodo.14057065

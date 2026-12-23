@@ -1,0 +1,62 @@
+"""The class demo's data files, and one run on the physics when MuJoCo can draw here."""
+import json
+import os
+import subprocess
+import sys
+
+import pytest
+
+DEMO = os.path.join(os.path.dirname(__file__), "..", "demo")
+OBJECTS = {"apple", "ball", "banana", "book", "bottle", "can", "cup", "glasses case", "marker", "orange", "pen",
+           "phone", "remote", "soap", "sponge", "toy block", "watch"}
+
+
+def test_prepared_requests_use_known_objects():
+    eps = json.load(open(os.path.join(DEMO, "prepared_requests.json"), encoding="utf-8"))
+    assert len(eps) >= 10
+    for e in eps:
+        assert set(e["scene"]) <= OBJECTS and 2 <= len(e["scene"]) <= 6
+        assert e["wanted"] is None or e["wanted"] in e["scene"]
+
+
+def test_household_kb_loads_and_reaches_every_object():
+    from consa.representation.semantic import InMemorySemanticNetwork
+    rows = []
+    for line in open(os.path.join(DEMO, "household_kb.csv"), encoding="utf-8"):
+        if line.strip() and not line.startswith("#"):
+            s, r, o, w = line.strip().split(",")
+            rows.append((s, r, o, float(w)))
+    InMemorySemanticNetwork(rows)
+    targets = {o for _, _, o, _ in rows} | {s for s, _, _, _ in rows}
+    assert {o.replace(" ", "_") for o in OBJECTS} - targets == set()
+
+
+def test_asset_manifest_is_pinned_and_checksummed():
+    rows = [l.rstrip("\n").split("\t") for l in open(os.path.join(DEMO, "assets_manifest.tsv"), encoding="utf-8")
+            if l.strip() and not l.startswith("#")]
+    assert rows and all(len(r) == 6 and len(r[5]) == 64 for r in rows)
+    assert all(len(r[3]) == 40 for r in rows if r[1] == "gh")          # GitHub sources pinned to a commit
+
+
+def _can_draw():
+    if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
+        os.environ.setdefault("MUJOCO_GL", "egl")
+        os.environ.setdefault("PYOPENGL_PLATFORM", "egl")
+    try:
+        import mujoco
+        r = mujoco.Renderer(mujoco.MjModel.from_xml_string("<mujoco><worldbody/></mujoco>"), 32, 32)
+        r.close()
+        return True
+    except Exception:
+        return False
+
+
+@pytest.mark.skipif(not _can_draw(), reason="MuJoCo with an OpenGL backend is needed (demo requirements)")
+def test_one_request_on_the_physics(tmp_path):
+    out = tmp_path / "run.pkl"
+    p = subprocess.run([sys.executable, os.path.join(DEMO, "work", "video", "consa_run.py"), "--index", "2",
+                        "--quiet", "--out", str(out)], capture_output=True, text=True, timeout=600)
+    assert p.returncode == 0, p.stderr[-2000:]
+    import pickle
+    log = pickle.load(open(out, "rb"))
+    assert log["result"]["decided"] == "apple" and log["frames"] and log["stages"]

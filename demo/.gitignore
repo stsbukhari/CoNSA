@@ -1,0 +1,8 @@
+# downloaded by get_assets.py, never committed
+assets/
+work/video/objmesh/
+# made on the first run
+work/vis/mesh_*/
+work/video/_tts2/
+out/
+.venv/

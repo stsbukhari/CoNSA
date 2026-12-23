@@ -1,0 +1,15 @@
+[
+ {"utterance": "I am thirsty.", "time": "evening", "scene": ["cup", "bottle", "book", "apple"], "wanted": "cup"},
+ {"utterance": "I am thirsty.", "time": "morning", "scene": ["can", "bottle", "phone", "banana"], "wanted": "bottle"},
+ {"utterance": "I am hungry.", "time": "evening", "scene": ["apple", "pen", "remote", "cup"], "wanted": "apple"},
+ {"utterance": "I need a healthy snack.", "time": "morning", "scene": ["orange", "can", "marker", "watch"], "wanted": "orange"},
+ {"utterance": "I need to call my mother.", "time": "evening", "scene": ["phone", "remote", "watch", "sponge"], "wanted": "phone"},
+ {"utterance": "Let us watch tv.", "time": "evening", "scene": ["remote", "phone", "ball", "cup"], "wanted": "remote"},
+ {"utterance": "What time is it?", "time": "morning", "scene": ["watch", "phone", "soap", "apple"], "wanted": "watch"},
+ {"utterance": "I want to write a note.", "time": "morning", "scene": ["pen", "marker", "banana", "can"], "wanted": "pen"},
+ {"utterance": "My hands are dirty.", "time": "evening", "scene": ["soap", "sponge", "cup", "toy block"], "wanted": "soap"},
+ {"utterance": "I want to play.", "time": "evening", "scene": ["ball", "toy block", "pen", "orange"], "wanted": "ball"},
+ {"utterance": "I cannot see well.", "time": "evening", "scene": ["glasses case", "book", "watch", "cup"], "wanted": "glasses case"},
+ {"utterance": "I am bored.", "time": "evening", "scene": ["book", "ball", "soap", "can"], "wanted": "book"},
+ {"utterance": "I am sleepy.", "time": "evening", "scene": ["cup", "phone", "pen", "apple"], "wanted": null}
+]

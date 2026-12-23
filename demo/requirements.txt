@@ -1,0 +1,12 @@
+# Class demo requirements (CoNSA itself is installed from the repository root: pip install -e ..)
+# Tested on Python 3.13 with the versions in brackets; Python 3.10 to 3.13 should work.
+mujoco>=3.1          # physics and drawing (4.2.0)
+numpy>=1.26          # (2.5.3)
+scipy>=1.11          # rotations for the drawn meshes (1.18.1)
+pillow>=10           # drawing the panels (13.0)
+matplotlib>=3.7      # fonts and the architecture diagram (3.11.2)
+trimesh>=4           # robot meshes (5.2.6)
+pycollada>=0.8       # .dae robot meshes (0.9.3)
+opencv-python>=4.8   # the live window (5.1); on a server without a screen use opencv-python-headless
+piper-tts>=1.2       # the two synthetic voices (1.9.2)
+imageio-ffmpeg>=0.4  # saving videos when ffmpeg is not installed (0.8.2)

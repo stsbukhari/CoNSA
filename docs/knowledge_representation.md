@@ -1,0 +1,59 @@
+# Knowledge representation layer
+
+CoNSA gives one agent five classical formalisms, each used for the knowledge it suits, plus stored
+skills. Graphs, frames, rules, skills and episodes are all Ideas; the large semantic network stays in
+its store and is queried for paths.
+
+| Formalism | Holds | Idea scope | Module |
+| --- | --- | --- | --- |
+| Semantic network | general concept knowledge (ConceptNet, WordNet) | not Ideas: weighted triples | `representation.semantic` |
+| Conceptual graph | this situation: who, what, where, when | existence (1) | `representation.conceptualgraph` |
+| Frame ontology | classes, slots, defaults, instances | law (2) classes, existence (1) instances | `representation.ontology` |
+| Production rules | condition-action knowledge, with explanations | law (2) | `representation.rules` |
+| Episodic memory | specific past events and their outcomes | existence (1) | `memory.episodic` |
+| Procedural memory | skills: ordered steps and the motor actions they perform | law (2) | `memory.procedural` |
+
+## Semantic network
+
+```python
+from consa.representation.semantic import InMemorySemanticNetwork
+net = InMemorySemanticNetwork([("thirsty", "CausesDesire", "drink", 2.0), ("drink", "UsedFor", "cup", 1.5)])
+net.paths("thirsty", "cup")   # [[('thirsty','CausesDesire','drink',2.0), ('drink','UsedFor','cup',1.5)]]
+```
+
+Backends share `has`, `neighbours`, `degree` and `paths` (direct and two-hop, specific intermediate
+concepts first). `Neo4jSemanticNetwork` reads `:Concept` nodes and ConceptNet relationship types,
+and detects the name property. It never writes to the database; if an index on `:Concept(name)` is missing it only
+prints the `CREATE INDEX` statement.
+
+## Conceptual graphs
+
+```python
+g = ConceptualGraph()
+req, user = g.concept("Request", "I am thirsty"), g.concept("Person", "user")
+g.relate(req, "agnt", user)
+g.linear_form()   # [Request: "I am thirsty"] -> (agnt) -> [Person: user]
+g.triples()       # for graph embeddings
+```
+
+## Frame ontology
+
+```python
+onto = Ontology()
+onto.cls("container", affordance="drinkable", fragile=True)
+onto.cls("bottle", "container", fragile=False)
+b = onto.frame("bottle", "bottle_1", mass_kg=0.48)
+b.slot("fragile"), b.slot("affordance")   # False, 'drinkable'
+```
+
+## Production rules
+
+Working memory is a set of fact tuples. A rule returns new facts; `forward_chain` fires all rules to a
+fixed point and logs `(rule, fact)` for each new fact, so the explanation of a refusal is its chain of
+firings (`explain(firings)`). Rules can be added at run time without retraining anything.
+
+## Episodic memory
+
+`EpisodicMemory.store(name, situation, **slots)` keeps an Episode Idea with the situation's conceptual
+graph; `recall(cue, match)` returns the best match, newest first. `slot_match({...})` builds a weighted
+exact-match function.

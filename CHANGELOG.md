@@ -1,0 +1,85 @@
+# Changelog
+
+## Unreleased
+
+- The comparison page now compares CoNSA with CST only.
+
+Class demo, diagrams and guides:
+
+- `demo/`: the class demo, now running the repository's own `ReferenceAgent` on MuJoCo models of
+  UR5, Baxter and myBuddy 280 (`work/sim/consa_world.py` makes the simulation a CoNSA world),
+  with a drawn person, two synthetic voices, a conversation view and a data-flow view. Feedback
+  is remembered across runs in episodic memory (`--memory keep`), so a repeated request shows
+  Evaluate feeding Understand. Windows `.bat` launchers, `requirements.txt`, `check_env.py`.
+- `demo/get_assets.py`: robot meshes, gripper, person and voices are downloaded from their
+  original sources at pinned versions and checked against `assets_manifest.tsv`; none are stored
+  in the repository.
+- Diagrams in `docs/images` drawn from the code by `tools/make_diagrams.py`: package layers,
+  reference architecture, and what each codelet reads and writes.
+- `docs/information_flow.md` (one request through the six stages, with a Mermaid sequence
+  diagram), `docs/using_consa_from_github.md`, `demo/README.md` (the demo guide).
+
+For beginners and teaching:
+
+- `tutorials/`: eleven notebooks, T0 (install and check) to T10 (running an experiment), from one
+  codelet to the full Bloom cycle with learning. `tests/test_tutorials.py` runs them all.
+- `python -m consa check | demo | version` (also the `consa` command): checks an installation and
+  shows the reference agent's six Bloom stages.
+- `stage_report(result)` and `result["stages"]`: what each Bloom stage did, in words. Every
+  reference codelet sets `self.note`; `CycleMind.notes` collects them.
+- Clearer errors: `consa.errors` (`ConsaError`, `CodeletError`, `UnknownNameError` with
+  "Did you mean ...?"). `CycleMind.add` rejects a class or a codelet built for another mind;
+  an exception inside a codelet names the codelet, stage and cycle; `ReferenceAgent.handle` and
+  `ToyWorld` check their inputs.
+- Teaching hooks: `ToyWorld.grasp(name, force_N, approach_speed, open_width_m, seed)`, an
+  illustrative grasp model (success, slip, crush, miss, quality); fragility, friction and
+  typical grasp width slots for all household classes; `robotics.dataset.generate()` and
+  `features()` for requests and feature tables; `learning.CountingLearner`, a transparent learner
+  with the tiny LLM's interface.
+- `examples/06_learning_through_the_bloom_stages.py`.
+- `docs/glossary.md`, `docs/experiment_guide.md`, `templates/experiment_template.py`.
+- README: a "Start here" section and installation from a zip file and on Windows.
+- Extras: `[tutorials]` (Jupyter, nbclient).
+
+Other:
+
+- `language.deletion_test` and `drop_lines`: a faithfulness test by deleting cited evidence lines,
+  with a random-deletion control. The old `faithful` flag of `parse()` was only a validity check of
+  the cited ids; it is now called `ids_valid` (`faithful` kept as an alias).
+- Docs no longer describe cited evidence as an explanation of the LLM's choice; `docs/comparison.md`
+  reports the experiments' A4 and A7 results.
+
+## 0.2.0
+
+Closes the gap to CST's Java packages that CST-Python does not port, and adds working and spatial memory.
+The reference architecture's decisions are unchanged.
+
+- `MemoryContainer` with CST's seven policies; codelets write their own member with an evaluation.
+- `motivational`: drives, motivational and goal codelets, appraisal, emotion and mood (PAD), mood
+  feeding drive urgency.
+- `behavior`: synchronous Maes behaviour network and codelet.
+- `attention`: bottom-up and top-down feature maps, inhibition of return.
+- `learning.QLearning` with a codelet wrapper.
+- `memory.WorkingMemory` (capacity, decay, rehearsal) and `memory.SpatialMemory`.
+- `CycleMind`: stages that run every k cycles, `run(cycles, until)`, containers.
+- JSON persistence of Idea graphs; `EpisodicMemory.save/load`.
+- `io.serve`: read-only REST view of a mind; `support.to_mermaid/to_dot`.
+- `benchmarks/determinism_and_overhead.py`; `docs/comparison.md`.
+
+## 0.1.0
+
+First version of the CoNSA toolkit as a stand-alone package.
+
+- Core: `ConsaCodelet` (CST codelet with a synchronous `step()`), `CycleMind` (staged cognitive
+  cycle over CST codelet groups, trace and timing), global workspace (`SpotlightBroadcastController`,
+  MAX policy).
+- Representation: `Idea` with scopes, slots and `is_a` inheritance; Category and Habit values;
+  frame `Ontology`; production rules with forward chaining and explanations; Sowa conceptual
+  graphs; semantic network backends (in memory, CSR pickle, Neo4j).
+- Memory: episodic memory with recall, procedural memory (skills).
+- Cycle: Bloom's revised taxonomy stages.
+- Language and learning: evidence-cited deliberation prompt and parser, faithfulness scores,
+  OpenAI-compatible client (Ollama), `TinyLLM` with gated LoRA consolidation, `ExperienceBuffer`
+  and `gated_update`.
+- Robotics: the reference architecture (ten codelets, `ReferenceAgent`), household ontology,
+  feasibility and repair rules, `ToyWorld`, a symbolic `SemanticReasoner` baseline.
