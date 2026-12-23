@@ -47,6 +47,8 @@ class SemanticNetwork:
         """Direct edges and two-hop paths src - mid - dst (undirected view);
         intermediate concepts with low degree (more specific) come first."""
         s, t = norm(src), norm(dst)
+        if s == t:      # the word names the object itself ("the watch"): one direct mention, not
+            return [[(s, "Same", t, 1.0)]]      # two-hop loops through its own neighbours
         out, ns, nt = [], {}, {}
         for n, r, w in self.neighbours(s):
             if w >= min_weight:

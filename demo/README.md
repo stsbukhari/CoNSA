@@ -164,6 +164,9 @@ glasses case, remote and bottle, because they are too large for the small arm.
   70 hand-written edges in ConceptNet's relation vocabulary. It is not ConceptNet. A word that is
   not in it leaves the robot with no evidence, so it abstains. **Add a line, and the robot
   understands a new word.** This makes a good class exercise.
+  The reasoner matches words, not meaning. A word that is also an object's name counts as
+  asking for that object, so in "Let us watch a movie" with no remote on the table, the robot
+  offers the watch. This is a good starting point for discussing why a learned reasoner helps.
 * **Not loaded:** a language model. Deliberation and Learning do not run. Learning across runs
   comes from episodic memory.
 

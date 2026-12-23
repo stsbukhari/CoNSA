@@ -60,3 +60,39 @@ def test_one_request_on_the_physics(tmp_path):
     import pickle
     log = pickle.load(open(out, "rb"))
     assert log["result"]["decided"] == "apple" and log["frames"] and log["stages"]
+
+
+def _demo_agent_choice(utterance, table):
+    from consa.representation.semantic import InMemorySemanticNetwork
+    from consa.robotics import ReferenceAgent, ToyWorld
+    rows = []
+    for line in open(os.path.join(DEMO, "household_kb.csv"), encoding="utf-8"):
+        if line.strip() and not line.startswith("#"):
+            s, r, o, w = line.strip().split(",")
+            rows.append((s, r, o, float(w)))
+    world = ToyWorld([dict(name=f"{o.replace(' ', '_')}_{i}", label=o, distance_m=0.2, grasp_width_m=0.04)
+                      for i, o in enumerate(table)])
+    agent = ReferenceAgent(net=InMemorySemanticNetwork(rows), act=False, use_episodic=False)
+    return agent.handle(dict(utterance=utterance, time="evening"), world)["decided_label"]
+
+
+@pytest.mark.parametrize("utterance,table,ok", [
+    ("I am hungry.", ["watch", "apple", "pen", "cup"], {"apple"}),
+    ("I am hungry.", ["watch", "banana", "orange", "phone"], {"banana", "orange"}),
+    ("I am hungry.", ["watch", "pen", "phone"], {None}),           # nothing to eat: abstain
+    ("I am thirsty.", ["watch", "book", "bottle"], {"bottle"}),
+    ("I am thirsty.", ["watch", "book", "pen"], {None}),
+    ("I am cold.", ["cup", "watch", "pen"], {"cup"}),
+    ("I am tired.", ["cup", "ball", "book"], {"cup"}),
+    ("I am bored.", ["book", "soap", "pen"], {"book"}),
+    ("I am bored.", ["soap", "sponge", "pen"], {None}),
+    ("Please give me the watch.", ["watch", "cup", "banana"], {"watch"}),
+])
+def test_everyday_requests_in_the_demo(utterance, table, ok):
+    assert _demo_agent_choice(utterance, table) in ok
+
+
+def test_a_word_naming_its_own_object_is_one_direct_mention():
+    from consa.representation.semantic import InMemorySemanticNetwork
+    net = InMemorySemanticNetwork([("watch", "RelatedTo", "tv", 1.0), ("time", "RelatedTo", "watch", 1.5)])
+    assert net.paths("watch", "watch") == [[("watch", "Same", "watch", 1.0)]]

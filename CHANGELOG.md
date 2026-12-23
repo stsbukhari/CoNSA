@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Semantic networks: a word that names the object itself now counts as one direct mention.
+  Before, it scored through two-hop loops over the object's own neighbours, so "watch" in
+  "watch a movie" gave the watch extra evidence.
+- Class demo knowledge file: added edges for cold, tired, sleepy, starving, homework, spills and movies.
+  Tests check everyday requests, including abstaining when nothing on the table suits.
+
 - The comparison page now compares CoNSA with CST only.
 
 Class demo, diagrams and guides:
