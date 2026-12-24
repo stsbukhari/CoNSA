@@ -15,8 +15,8 @@ HERE = os.path.dirname(__file__)
 NOTEBOOKS = sorted(glob.glob(os.path.join(HERE, "..", "tutorials", "T*.ipynb")))
 
 
-def test_there_are_eleven_tutorials():
-    assert len(NOTEBOOKS) == 11
+def test_there_are_twelve_tutorials():
+    assert len(NOTEBOOKS) == 12
 
 
 @pytest.mark.parametrize("path", NOTEBOOKS, ids=[os.path.basename(p) for p in NOTEBOOKS])

@@ -69,7 +69,11 @@ You need only Python 3.10+ on Windows, macOS or Linux. No database, GPU or robot
 | T8 | The Bloom cycle | the reference agent's six stages, by name, with what each did |
 | T9 | Learning | Q-learning, gated Evaluate → Create learning, citation tests, the tiny LLM |
 | T10 | Running an experiment | seeds, conditions, results CSV, honest reporting |
+| T11 | Explore the cycle | what each Bloom stage wrote in one real request |
 
+   Click through the six stages in the [Bloom-cycle guide](docs/bloom_cycle.md) (or open
+   `docs/bloom_cycle.html` in a browser), then test yourself with the eight
+   [graded exercises](exercises/README.md), which have a checker and model solutions.
 4. Watch the [class demo](demo/README.md), and see [how information flows](docs/information_flow.md) through one request.
 5. Look words up in the [glossary](docs/glossary.md). To run your own study, follow the
    [experiment guide](docs/experiment_guide.md) and start from

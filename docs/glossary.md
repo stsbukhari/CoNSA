@@ -1,7 +1,8 @@
 # Glossary
 
 Plain-language meanings of the terms used in CoNSA, with where each lives in the code and the
-tutorial that introduces it. Terms marked *(CST)* come from the Cognitive Systems Toolkit.
+tutorial that introduces it. To see the terms at work stage by stage, use the
+[Bloom-cycle guide](bloom_cycle.md). Terms marked *(CST)* come from the Cognitive Systems Toolkit.
 
 | Term | Meaning | In CoNSA | Tutorial |
 | --- | --- | --- | --- |

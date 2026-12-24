@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Learning: a clickable Bloom-cycle guide (`docs/bloom_cycle.html` and `.md`, built from the code by
+  `tools/make_cycle_page.py`), tutorial T11, and eight graded exercises with a checker and model
+  solutions (`exercises/`).
+
 - Class demo: two multi-step skills (set the table, medicine tray) and five tabletop exercises
   (sort by category, sort by colour, match to sample, finished box, follow an order), each step one
   cycle of a CycleMind with Perceive, Rules, Execute and Monitor; `get_assets.py --tasks`.
