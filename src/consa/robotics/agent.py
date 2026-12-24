@@ -50,7 +50,7 @@ class ReferenceAgent:
         m.write("episodic", self.episodic)
         m.write("facts", set())
         m.write("firings", [])
-        m.add(C.PerceptionCodelet(m, self.onto, measure=self.use_frames), REMEMBER)
+        m.add(C.PerceptionCodelet(m, self.onto, measure=self.use_frames, net=self.net), REMEMBER)
         m.add(C.ContextGraphCodelet(m, self.net), UNDERSTAND)
         m.add(C.ReasonerCodelet(m, self.reasoner), UNDERSTAND)
         m.add(C.DeliberationCodelet(m, self.llm, threshold=self.llm_gate), UNDERSTAND)
@@ -96,4 +96,6 @@ class ReferenceAgent:
             plan=m.read("plan").name if m.read("plan") is not None else None,
             learning=m.read("learning"),
             stages={st: [(c, n) for s2, c, n in m.notes if s2 == st] for st in m.stages},
+            unknown_words=m.read("unknown_words") or [],
+            new_objects=sorted({f[2] for f in (m.read("facts") or set()) if f[0] == "unknown_class"}),
         )

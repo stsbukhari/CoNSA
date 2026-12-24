@@ -1,7 +1,9 @@
-"""Command line:  python -m consa check | demo | version
+"""Command line:  python -m consa check | demo | ask | conceptnet | version
 
-check  verifies the installation and runs a tiny agent (a few seconds, no GPU, no database)
-demo   runs the reference agent on a toy table and prints the six Bloom stages
+check       verifies the installation and runs a tiny agent (a few seconds, no GPU, no database)
+demo        runs the reference agent on a toy table and prints the six Bloom stages
+ask         type your own objects and requests; the agent explains each answer
+conceptnet  downloads and builds the full English ConceptNet once, for requests in your own words
 """
 from __future__ import annotations
 
@@ -81,6 +83,12 @@ def main(argv=None) -> int:
         import consa
         print(consa.__version__)
         return 0
+    if cmd == "ask":
+        from consa.robotics.ask import main as ask_main
+        return ask_main(argv[1:])
+    if cmd == "conceptnet":
+        from consa.representation.semantic.conceptnet import main as cn_main
+        return cn_main(argv[1:])
     if cmd in ("check", "demo"):
         return {"check": check, "demo": demo}[cmd]()
     print(__doc__)

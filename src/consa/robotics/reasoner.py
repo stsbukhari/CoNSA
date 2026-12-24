@@ -35,11 +35,15 @@ def gather_evidence(net, utterance: str, labels: list[str], max_mid: int = 20,
     out = []
     if net is None:
         return out
+    # a label the network does not know as a whole ("toy block") is looked up by its last word ("block")
+    labels = [lab if net.has(lab) or " " not in lab.strip() else lab.split()[-1] for lab in labels]
     for w in content_words(utterance):
-        for j, lab in enumerate(labels):
-            for p in net.paths(w, lab, max_mid=max_mid, min_weight=min_weight):
-                weight = math.prod(e[3] for e in p) * (0.5 ** (len(p) - 1))
-                out.append((j, weight, p))
+        mine = [(j, p) for j, lab in enumerate(labels) for p in net.paths(w, lab, max_mid=max_mid, min_weight=min_weight)]
+        if not mine and getattr(net, "hops", 2) >= 3:      # large network: one more step, only for this word
+            mine = [(j, p) for j, lab in enumerate(labels)
+                    for p in net.three_hop_paths(w, lab, max_mid=max_mid, min_weight=min_weight)]
+        for j, p in mine:
+            out.append((j, math.prod(e[3] for e in p) * (0.5 ** (len(p) - 1)), p))
     out.sort(key=lambda t: -t[1])
     return out
 

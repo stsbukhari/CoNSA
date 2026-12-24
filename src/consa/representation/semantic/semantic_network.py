@@ -32,6 +32,9 @@ def rel(r: str) -> str:
 
 
 class SemanticNetwork:
+    #: longest path searched from a request word to an object name (2, or 3 for large networks)
+    hops = 2
+
     """Shared interface. Subclasses implement neighbours()."""
 
     def has(self, c: str) -> bool:
@@ -62,6 +65,22 @@ class SemanticNetwork:
         for m in mids[:max_mid]:
             out.append([(s, ns[m][0], m, ns[m][1]), (m, nt[m][0], t, nt[m][1])])
         return out
+
+    def three_hop_paths(self, src: str, dst: str, max_mid: int = 20, min_weight: float = 0.5) -> list[list[tuple]]:
+        """Paths src - a - b - dst. Used only for a request word that has no shorter path to any
+        object (large networks such as ConceptNet, where 'hungry' reaches 'apple' only through
+        'eat' and 'food'); more specific intermediate concepts (lower degree) come first."""
+        s, t = norm(src), norm(dst)
+        ns = {n: (r, w) for n, r, w in reversed(self.neighbours(s)) if w >= min_weight}
+        nt = {n: (r, w) for n, r, w in reversed(self.neighbours(t)) if w >= min_weight}
+        found = []
+        for a in sorted((m for m in ns if m not in (s, t)), key=self.degree)[:200]:
+            for b, r, w in self.neighbours(a):
+                if w >= min_weight and b in nt and b not in (s, t, a):
+                    found.append((self.degree(a) + self.degree(b),
+                                  [(s, ns[a][0], a, ns[a][1]), (a, r, b, w), (b, nt[b][0], t, nt[b][1])]))
+        found.sort(key=lambda x: x[0])
+        return [p for _, p in found[:max_mid]]
 
     @staticmethod
     def path_text(path: list[tuple]) -> str:

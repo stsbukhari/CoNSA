@@ -74,6 +74,8 @@ You need only Python 3.10+ on Windows, macOS or Linux. No database, GPU or robot
    Click through the six stages in the [Bloom-cycle guide](docs/bloom_cycle.md) (or open
    `docs/bloom_cycle.html` in a browser), then test yourself with the eight
    [graded exercises](exercises/README.md), which have a checker and model solutions.
+   Try your own words and objects: `python -m consa ask`. For words beyond the examples, build the
+   full English ConceptNet once with `python -m consa conceptnet` (CC BY-SA 4.0, made on your computer).
 4. Watch the [class demo](demo/README.md), and see [how information flows](docs/information_flow.md) through one request.
 5. Look words up in the [glossary](docs/glossary.md). To run your own study, follow the
    [experiment guide](docs/experiment_guide.md) and start from

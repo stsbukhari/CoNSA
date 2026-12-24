@@ -27,10 +27,11 @@ from consa.representation.conceptualgraph.conceptual_graph import ConceptualGrap
 from consa.representation.rules.production import forward_chain
 from consa.representation.semantic.semantic_network import SemanticNetwork
 from consa.robotics import rules as R
-from consa.robotics.reasoner import gather_evidence
+from consa.robotics.reasoner import content_words, gather_evidence
 
 MEMORIES = ("request", "world", "robot", "percepts", "candidates", "situation", "evidence", "ranking",
-            "decision", "facts", "firings", "outcome", "episodic", "plan", "llm_info", "llm_prompt", "learning")
+            "decision", "facts", "firings", "outcome", "episodic", "plan", "llm_info", "llm_prompt", "learning",
+            "unknown_words")
 
 
 def _label(frame) -> str:
@@ -42,27 +43,53 @@ class PerceptionCodelet(ConsaCodelet):
     """Remember: perceive the table; one instance frame per visible object."""
     reads, writes = ("world",), ("percepts", "candidates", "facts")
 
-    def __init__(self, mind, ontology, measure: bool = True):
+    def __init__(self, mind, ontology, measure: bool = True, net: SemanticNetwork | None = None):
         super().__init__(mind)
-        self.onto, self.measure = ontology, measure
+        self.onto, self.measure, self.net = ontology, measure, net
+
+    def new_class(self, label: str) -> str:
+        """An object whose class the ontology does not know: add the class, under the first known
+        class the semantic network says it is (IsA, up to two steps), or under 'thing'. It has no
+        typical slots, so only what the camera measures is known about it."""
+        parent, seen, layer = None, {label}, [label]
+        for _ in range(2):
+            nxt = []
+            for c in layer:
+                for t, r, _w in (self.net.neighbours(c) if self.net is not None else []):
+                    t = t.replace("_", " ")
+                    if r == "IsA" and t not in seen:
+                        if t in self.onto and t != label:
+                            parent = parent or t
+                        seen.add(t)
+                        nxt.append(t)
+            if parent:
+                break
+            layer = nxt
+        parent = parent or self.onto.root.name
+        self.onto.cls(label, parent)
+        return parent
 
     def proc(self):
-        world, frames, facts = self.get("world"), {}, set()
+        world, frames, facts, new = self.get("world"), {}, set(), []
         for o in world.objects():
             m = world.perceive(o["name"])
             if m is None:
                 continue
+            if o["label"] not in self.onto:
+                new.append(f"{o['label']} (as a kind of {self.new_class(o['label'])})")
+                facts.add(("unknown_class", o["name"], o["label"]))
             frames[o["name"]] = self.onto.frame(o["label"], o["name"], **(m if self.measure else {}))
             facts.add(("perceived", o["name"]))
         self.put("percepts", frames)
         self.put("candidates", list(frames))
         self.put("facts", facts)
-        self.note = f"saw {len(frames)} objects: {', '.join(frames) or 'none'}"
+        self.note = (f"saw {len(frames)} objects: {', '.join(frames) or 'none'}"
+                     + (f"; new to my ontology: {', '.join(new)}" if new else ""))
 
 
 class ContextGraphCodelet(ConsaCodelet):
     """Understand: the request as a Sowa conceptual graph, plus semantic-network evidence."""
-    reads, writes = ("request", "percepts", "candidates"), ("situation", "evidence")
+    reads, writes = ("request", "percepts", "candidates"), ("situation", "evidence", "unknown_words")
 
     def __init__(self, mind, net: SemanticNetwork | None = None):
         super().__init__(mind)
@@ -89,8 +116,11 @@ class ContextGraphCodelet(ConsaCodelet):
         labels = [_label(frames[n]) for n in cands]
         ev = gather_evidence(self.net, rq["utterance"], labels)
         self.put("evidence", ev)
+        unknown = [w for w in content_words(rq["utterance"]) if self.net is None or not self.net.has(w)]
+        self.put("unknown_words", unknown)
         self.note = (f"built the situation graph ({len(g)} concepts) and found {len(ev)} knowledge paths"
-                     + (f", strongest: {SemanticNetwork.path_text(ev[0][2])}" if ev else ""))
+                     + (f", strongest: {SemanticNetwork.path_text(ev[0][2])}" if ev else "")
+                     + (f"; words not in my knowledge: {', '.join(unknown)}" if unknown else ""))
 
 
 class ReasonerCodelet(ConsaCodelet):

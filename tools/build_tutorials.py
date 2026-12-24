@@ -251,6 +251,25 @@ for p in net.paths("thirsty", "cup"):
 (C, """from consa.representation.semantic import InMemorySemanticNetwork
 mine = InMemorySemanticNetwork([("cold", "CausesDesire", "warmth", 2.0), ("warmth", "UsedFor", "blanket", 1.5)])
 print([mine.path_text(p) for p in mine.paths("cold", "blanket")])"""),
+(M, """## How much does the robot know?
+`mini_kb` is a teaching network of 41 hand-written edges. It knows only the words of these examples, so for most of your own sentences it finds **no path** and the robot abstains. That is not the reasoner failing: it has nothing to reason with. Check any word yourself:"""),
+(C, """for word in ("thirsty", "paint", "sticky", "kettle"):
+    print(f"{word:8} in mini_kb: {net.has(word)}")"""),
+(M, """For your own words, build the full English **ConceptNet** once (about 480 MB download, a few minutes, CC BY-SA 4.0) in a terminal:
+
+```
+python -m consa conceptnet
+```
+
+Then load it here and ask again. It has about 1.1 million concepts, so most everyday words are in it."""),
+(C, """import os
+from consa.representation.semantic.conceptnet import DEFAULT, load_conceptnet
+if os.path.exists(DEFAULT):
+    big = load_conceptnet()
+    for p in big.paths("paint", "brush")[:5]:
+        print(big.path_text(p))
+else:
+    print("Not built yet: run  python -m consa conceptnet  in a terminal, then run this cell again.")"""),
 (M, """## A conceptual graph of one request"""),
 (C, """from consa.representation.conceptualgraph import ConceptualGraph
 g = ConceptualGraph("situation")
@@ -455,6 +474,18 @@ Every main module can be switched off, so you can measure what it contributes. T
     o = a.handle(dict(utterance="I am bored", time="evening", wanted="book"), ToyWorld(table))
     print(f"{str(kw):24} -> {o['decided']}, {o['outcome']}")"""),
 (M, """With rules off, myBuddy "decides" to hand over a book heavier than its payload.
+
+## Your own request, your own table
+Nothing above is special to "I am thirsty" or to cups and bottles. `ask` runs the same agent on any sentence and any objects, and tells you what it did not know: words with no knowledge, objects its ontology has never seen (it then knows only what the camera measures), and why it chose nothing when it abstains. It uses the full ConceptNet if you built it in T4, otherwise `mini_kb`."""),
+(C, """from consa.robotics.ask import ask
+ask("my hands are sticky", ["soap", "towel", "cup", "phone"]);"""),
+(C, """try:
+    objects = input("Objects on the table, comma separated: ")
+    request = input("Your request: ")
+except Exception:          # no keyboard (for example an automatic test run)
+    objects, request = "book, remote, cup", "I want to relax"
+ask(request, [o.strip() for o in objects.split(",") if o.strip()]);"""),
+(M, """**How well does it work, and where does it fail?** With the full ConceptNet, the agent chose an acceptable object for 11 of 20 everyday requests that were written before any tuning (`benchmarks/everyday_requests.py`; "I am hungry" gives the apple, "I am cold" wrongly gives an apple through *cold → fridge → apple*). With `mini_kb` it knows only the example words. The reasoner adds up knowledge paths between your words and the object names; it does not parse grammar, so "I am *not* thirsty" still points to drinks. A word that is also an object's name counts as asking for that object. New objects get no typical mass or size, so the payload rule cannot check them. A learned reasoner (T9) is the way past these limits.
 
 ## Exercises
 1. Change the robot to `"baxter"`. What changes in Apply?

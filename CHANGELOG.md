@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Your own requests: `python -m consa ask` and `consa.robotics.ask.ask()`; `python -m consa conceptnet` builds
+  the full English ConceptNet locally; objects unknown to the ontology are added (class from IsA links)
+  instead of raising an error; unknown words are reported; three-step knowledge paths for a word with no
+  shorter path (large networks only). `benchmarks/everyday_requests.py`: 11 of 20 on a held-out set.
+
 - Learning: a clickable Bloom-cycle guide (`docs/bloom_cycle.html` and `.md`, built from the code by
   `tools/make_cycle_page.py`), tutorial T11, and eight graded exercises with a checker and model
   solutions (`exercises/`).
