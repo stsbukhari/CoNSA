@@ -141,9 +141,12 @@ python class_demo.py --help                                                    #
 | `--person P1..P6` | the drawn person |
 | `--play` / `--save` / `--no-window` / `--no-video` | make then play, save too, only save, no drawing |
 | `--seed N` | object sizes and positions on the table |
+| `--knowledge demo\|conceptnet` | the demo's small knowledge file, or the full English ConceptNet |
 
 Objects you can use are apple, ball, banana, book, bottle, can, cup, glasses case, marker,
-orange, pen, phone, remote, soap, sponge, toy block and watch. myBuddy's table leaves out book,
+orange, pen, phone, remote, soap, sponge, toy block and watch. The list is fixed because the
+physics needs a shape, size and mass for every object (`work/sim/scene.py`); the agent itself
+accepts any object (try `python -m consa ask`). myBuddy's table leaves out book,
 glasses case, remote and bottle, because they are too large for the small arm.
 
 ### Skills and tabletop exercises
@@ -206,7 +209,12 @@ the repository.
   sentences are templates filled in from the run's perception, decision and outcome. Both voices
   are synthetic.
 * **Knowledge:** the robot's semantic network is [`household_kb.csv`](household_kb.csv), about
-  70 hand-written edges in ConceptNet's relation vocabulary. It is not ConceptNet. A word that is
+  80 hand-written edges in ConceptNet's relation vocabulary. It is not ConceptNet. It was written
+  for the demo's objects and extended by hand until the prepared requests and the everyday requests
+  in `tests/test_demo.py` gave sensible answers, so it is fitted to them: for honest results with
+  your own words, run with `--knowledge conceptnet` (full English ConceptNet, built once with
+  `python -m consa conceptnet`; about 11 of 20 new everyday requests answered correctly, see
+  `benchmarks/everyday_requests.py`). A word that is
   not in it leaves the robot with no evidence, so it abstains. **Add a line, and the robot
   understands a new word.** This makes a good class exercise.
   The reasoner matches words, not meaning. A word that is also an object's name counts as

@@ -97,5 +97,6 @@ class ReferenceAgent:
             learning=m.read("learning"),
             stages={st: [(c, n) for s2, c, n in m.notes if s2 == st] for st in m.stages},
             unknown_words=m.read("unknown_words") or [],
+            ignored_negation=C.negations(request["utterance"]),
             new_objects=sorted({f[2] for f in (m.read("facts") or set()) if f[0] == "unknown_class"}),
         )

@@ -27,7 +27,7 @@ from consa.representation.conceptualgraph.conceptual_graph import ConceptualGrap
 from consa.representation.rules.production import forward_chain
 from consa.representation.semantic.semantic_network import SemanticNetwork
 from consa.robotics import rules as R
-from consa.robotics.reasoner import content_words, gather_evidence
+from consa.robotics.reasoner import content_words, gather_evidence, negations
 
 MEMORIES = ("request", "world", "robot", "percepts", "candidates", "situation", "evidence", "ranking",
             "decision", "facts", "firings", "outcome", "episodic", "plan", "llm_info", "llm_prompt", "learning",
@@ -118,9 +118,11 @@ class ContextGraphCodelet(ConsaCodelet):
         self.put("evidence", ev)
         unknown = [w for w in content_words(rq["utterance"]) if self.net is None or not self.net.has(w)]
         self.put("unknown_words", unknown)
+        neg = negations(rq["utterance"])
         self.note = (f"built the situation graph ({len(g)} concepts) and found {len(ev)} knowledge paths"
                      + (f", strongest: {SemanticNetwork.path_text(ev[0][2])}" if ev else "")
-                     + (f"; words not in my knowledge: {', '.join(unknown)}" if unknown else ""))
+                     + (f"; words not in my knowledge: {', '.join(unknown)}" if unknown else "")
+                     + (f"; I cannot use negation and ignored: {', '.join(neg)}" if neg else ""))
 
 
 class ReasonerCodelet(ConsaCodelet):

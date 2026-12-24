@@ -12,13 +12,23 @@ from __future__ import annotations
 import math
 import re
 
+# Function words left out before searching the knowledge. Editable configuration: add or remove
+# words for your language or task (consa.robotics.reasoner.STOPWORDS.add("kindly")).
 STOPWORDS = set("""a an the i im i'm am is are was be to of for and or me my you your it this that
 please can could would will some something want need give get bring hand over let us we on in at""".split())
+# Negation is not understood by path counting ("I am not thirsty" would still point to drinks), so
+# these words are left out of the search and the agent says that it ignored them.
+NEGATIONS = set("not no never don't dont doesn't isn't aren't won't can't cannot without nothing".split())
 
 
 def content_words(utterance: str) -> list[str]:
     words = re.findall(r"[a-z']+", utterance.lower())
-    return [w.strip("'") for w in words if w.strip("'") and w not in STOPWORDS]
+    return [w.strip("'") for w in words if w.strip("'") and w not in STOPWORDS and w not in NEGATIONS]
+
+
+def negations(utterance: str) -> list[str]:
+    """Negation words in the request, which the semantic reasoner cannot take into account."""
+    return [w for w in re.findall(r"[a-z']+", utterance.lower()) if w in NEGATIONS]
 
 
 def softmax(xs: list[float]) -> list[float]:

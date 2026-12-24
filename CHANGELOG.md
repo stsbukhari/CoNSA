@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Word lists audited: negation words are no longer searched as knowledge and the agent says it ignored
+  them; STOPWORDS documented as editable configuration; the class demo can use the full ConceptNet
+  (`--knowledge conceptnet`) and its README says the small knowledge file is fitted to its examples.
+
 - Your own requests: `python -m consa ask` and `consa.robotics.ask.ask()`; `python -m consa conceptnet` builds
   the full English ConceptNet locally; objects unknown to the ontology are added (class from IsA links)
   instead of raising an error; unknown words are reported; three-step knowledge paths for a word with no

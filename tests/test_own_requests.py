@@ -38,3 +38,8 @@ def test_three_steps_only_when_no_shorter_path():
 def test_multiword_label_falls_back_to_its_last_word():
     net = InMemorySemanticNetwork([("play", "UsedFor", "block", 1.0)])
     assert gather_evidence(net, "I want to play", ["toy block"])
+
+
+def test_negation_is_reported_not_silently_used():
+    r = ask("I am not thirsty", ["cup", "book"], net=mini_kb(), show=False)
+    assert r["ignored_negation"] == ["not"]

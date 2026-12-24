@@ -113,6 +113,9 @@ def main():
     ap.add_argument("--memory", choices=["keep", "forget", "off"], default="keep",
                     help="keep: remember feedback from earlier runs (out/episodic_memory.json); forget: start empty; off: no memory file")
     ap.add_argument("--no-rules", action="store_true", help="switch the feasibility rules off (to show what they prevent)")
+    ap.add_argument("--knowledge", choices=["demo", "conceptnet"], default="demo",
+                    help="demo: the small household_kb.csv; conceptnet: the full English ConceptNet "
+                         "(build it once with: python -m consa conceptnet)")
     ap.add_argument("--save", action="store_true", help="also save the video(s) to the out folder")
     ap.add_argument("--no-window", action="store_true", help="only save videos")
     ap.add_argument("--play", action="store_true", help="make the video(s) first, then play them with the default player")
@@ -179,6 +182,8 @@ def main():
         cmd += ["--memory", MEMORY]
     if A.no_rules:
         cmd += ["--no-rules"]
+    if A.knowledge == "conceptnet":
+        cmd += ["--kb", "conceptnet"]
     print("\nRunning the CoNSA agent and the physics on this computer (one cognitive cycle):\n")
     if subprocess.run(cmd).returncode != 0:
         sys.exit("\nThe CoNSA run stopped with an error (see above). Nothing was changed.")

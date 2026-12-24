@@ -64,6 +64,8 @@ def ask(utterance: str, objects, time: str | None = None, robot: str = "ur5", ne
         print(stage_report(r))
         if r["unknown_words"]:
             print(f"Words I have no knowledge of: {', '.join(r['unknown_words'])}")
+        if r["ignored_negation"]:
+            print(f"Careful: I cannot understand negation, so I ignored: {', '.join(r['ignored_negation'])}")
         if r["new_objects"]:
             print(f"Objects new to my ontology (I know only what the camera measures): {', '.join(r['new_objects'])}")
         if r["decided"] is None:

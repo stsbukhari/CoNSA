@@ -57,9 +57,9 @@ The robot works out what the request means here and now. It builds a conceptual 
 | Codelet | What it does | Reads | Writes |
 | --- | --- | --- | --- |
 | [`ContextGraphCodelet`](../src/consa/robotics/codelets.py#L90) | The request as a Sowa conceptual graph, plus semantic-network evidence. | request, percepts, candidates | situation, evidence, unknown_words |
-| [`ReasonerCodelet`](../src/consa/robotics/codelets.py#L126) | A reasoner (any callable) scores every candidate and 'none'. | request, candidates, percepts, evidence | ranking, decision |
-| [`DeliberationCodelet`](../src/consa/robotics/codelets.py#L146) | A language model re-decides when the reasoner is unsure. Activation = 1 - margin between the top two options; with threshold t the model is consulted only when activation >= t (t = 0 asks every time). | ranking, evidence, request, candidates, percepts | decision, llm_info, llm_prompt |
-| [`EpisodicRecallCodelet`](../src/consa/robotics/codelets.py#L192) | If a past episode matches this situation (same words, time and last hand-over) and the person then said which object they wanted, and that object is on the table, follow the episode. Activation = match score; threshold 1.0 = exact situation match only. | request, episodic, candidates, percepts, decision | decision, firings |
+| [`ReasonerCodelet`](../src/consa/robotics/codelets.py#L128) | A reasoner (any callable) scores every candidate and 'none'. | request, candidates, percepts, evidence | ranking, decision |
+| [`DeliberationCodelet`](../src/consa/robotics/codelets.py#L148) | A language model re-decides when the reasoner is unsure. Activation = 1 - margin between the top two options; with threshold t the model is consulted only when activation >= t (t = 0 asks every time). | ranking, evidence, request, candidates, percepts | decision, llm_info, llm_prompt |
+| [`EpisodicRecallCodelet`](../src/consa/robotics/codelets.py#L194) | If a past episode matches this situation (same words, time and last hand-over) and the person then said which object they wanted, and that object is on the table, follow the episode. Activation = match score; threshold 1.0 = exact situation match only. | request, episodic, candidates, percepts, decision | decision, firings |
 
 Try it (after the setup above):
 
@@ -80,8 +80,8 @@ The robot checks the choice against its body and then acts. Feasibility rules re
 
 | Codelet | What it does | Reads | Writes |
 | --- | --- | --- | --- |
-| [`RuleCodelet`](../src/consa/robotics/codelets.py#L225) | Walk the ranking from the current decision until a candidate passes the feasibility rules for this robot, or abstain if 'none' ranks higher. | decision, ranking, percepts, candidates, robot, facts | decision, facts, firings |
-| [`ExecutionCodelet`](../src/consa/robotics/codelets.py#L262) | Grasp and hand over the chosen object (following a stored skill if one exists). | decision, world, candidates, percepts | outcome, facts, plan |
+| [`RuleCodelet`](../src/consa/robotics/codelets.py#L227) | Walk the ranking from the current decision until a candidate passes the feasibility rules for this robot, or abstain if 'none' ranks higher. | decision, ranking, percepts, candidates, robot, facts | decision, facts, firings |
+| [`ExecutionCodelet`](../src/consa/robotics/codelets.py#L264) | Grasp and hand over the chosen object (following a stored skill if one exists). | decision, world, candidates, percepts | outcome, facts, plan |
 
 Try it (after the setup above):
 
@@ -100,7 +100,7 @@ Only when the attempt failed. Repair rules look at what went wrong (slipped, dro
 
 | Codelet | What it does | Reads | Writes |
 | --- | --- | --- | --- |
-| [`MonitorCodelet`](../src/consa/robotics/codelets.py#L290) | Active when the attempt failed; repair rules decide whether to re-plan, then retry the same object once (full = re-perceive and re-plan, blind = repeat the same grasp, none = no repair). | outcome, facts, world, percepts, robot | outcome, facts, firings |
+| [`MonitorCodelet`](../src/consa/robotics/codelets.py#L292) | Active when the attempt failed; repair rules decide whether to re-plan, then retry the same object once (full = re-perceive and re-plan, blind = repeat the same grasp, none = no repair). | outcome, facts, world, percepts, robot | outcome, facts, firings |
 
 Try it (after the setup above):
 
@@ -119,7 +119,7 @@ The robot compares its choice with what the person wanted (the feedback) and sto
 
 | Codelet | What it does | Reads | Writes |
 | --- | --- | --- | --- |
-| [`EpisodeCodelet`](../src/consa/robotics/codelets.py#L324) | Judge the decision against the person's feedback and store the episode. | request, situation, decision, firings, outcome, candidates, percepts | episodic |
+| [`EpisodeCodelet`](../src/consa/robotics/codelets.py#L326) | Judge the decision against the person's feedback and store the episode. | request, situation, decision, firings, outcome, candidates, percepts | episodic |
 
 Try it (after the setup above):
 
@@ -140,7 +140,7 @@ Optional, and off by default. With a learner attached, each piece of feedback be
 
 | Codelet | What it does | Reads | Writes |
 | --- | --- | --- | --- |
-| [`LearningCodelet`](../src/consa/robotics/codelets.py#L350) | Store the feedback as a training example for the language model; consolidate (gated update) when the batch is full. Activation = share of the update batch collected, so it runs at 1.0. | request, ranking, evidence, candidates, percepts | learning |
+| [`LearningCodelet`](../src/consa/robotics/codelets.py#L352) | Store the feedback as a training example for the language model; consolidate (gated update) when the batch is full. Activation = share of the update batch collected, so it runs at 1.0. | request, ranking, evidence, candidates, percepts | learning |
 
 Try it (after the setup above):
 

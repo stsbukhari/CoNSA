@@ -46,7 +46,9 @@ ap.add_argument("--text"); ap.add_argument("--time", default="evening")
 ap.add_argument("--scene", default="can,remote,cup,watch,bottle")
 ap.add_argument("--wanted", default=None, help="the object the person really wants (feedback for Evaluate)")
 ap.add_argument("--seed", type=int, default=0)
-ap.add_argument("--kb", default=os.path.join(DEMO, "household_kb.csv"))
+ap.add_argument("--kb", default=os.path.join(DEMO, "household_kb.csv"),
+                help="the demo's small knowledge file, or 'conceptnet' for the full English ConceptNet "
+                     "(build it once with: python -m consa conceptnet)")
 ap.add_argument("--memory", default=None, help="episodic memory file: loaded before and saved after the run, "
                 "so feedback from earlier runs is remembered")
 ap.add_argument("--no-rules", action="store_true", help="switch the feasibility rules off (to show what they prevent)")
@@ -156,7 +158,12 @@ from consa.memory import EpisodicMemory  # noqa: E402
 memory = EpisodicMemory.load(A.memory) if A.memory and os.path.exists(A.memory) else EpisodicMemory()
 if A.memory and not A.quiet:
     print(f"episodic memory: {len(memory)} earlier episode(s) from {A.memory}")
-agent = ReferenceAgent(robot=A.robot, net=load_kb(A.kb), episodic=memory, use_rules=not A.no_rules)
+if A.kb == "conceptnet":
+    from consa.representation.semantic.conceptnet import load_conceptnet
+    net = load_conceptnet()
+else:
+    net = load_kb(A.kb)
+agent = ReferenceAgent(robot=A.robot, net=net, episodic=memory, use_rules=not A.no_rules)
 request = dict(utterance=ep["utterance"], time=ep["time"])
 if ep.get("wanted"):
     request["wanted"] = ep["wanted"]
