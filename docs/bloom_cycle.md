@@ -8,23 +8,26 @@ For a clickable version, open [`bloom_cycle.html`](bloom_cycle.html) in your bro
 
 [Remember](#1-remember) → [Understand](#2-understand) → [Apply](#3-apply) → [Analyze](#4-analyze) → [Evaluate](#5-evaluate) → [Create](#6-create)
 
-All examples below use this run (a myBuddy robot, four objects, "I am thirsty" in the evening):
+All examples below use this run. In the notebook you type the request, objects and robot; the page shows the example answers:
 
 ```python
-from consa.robotics import ReferenceAgent, ToyWorld
-from consa.robotics.mini_kb import mini_kb
+request, time, objects = "I am thirsty", "evening", ["cup", "bottle", "book", "apple"]
+robot, wanted = "ur5", "cup"
+
+from consa.robotics import ReferenceAgent, ToyWorld, measured_table
+from consa.robotics.ask import knowledge
 from consa.learning import CountingLearner
 
-table = [
-    dict(name="cup_1", label="cup", distance_m=0.20, grasp_width_m=0.05, fail=["slipped"]),
-    dict(name="bottle_1", label="bottle", distance_m=0.22, grasp_width_m=0.06, mass_kg=0.48),
-    dict(name="book_1", label="book", distance_m=0.18, grasp_width_m=0.03),
-    dict(name="apple_1", label="apple", distance_m=0.21, grasp_width_m=0.06),
-]
+net, about = knowledge()                      # ConceptNet if you built it (T4), otherwise mini_kb
+table = measured_table(objects, seed=0)       # simulated camera measurements of your objects
+for o in table:                               # scripted failure (no physics here): the first grasp
+    if o["label"] == wanted:                  # of the wanted object slips, so Analyze has work to do
+        o["fail"] = ["slipped"]
 learner = CountingLearner(every=1)            # learns after every request (for the demo)
-agent = ReferenceAgent(robot="mybuddy", net=mini_kb(), llm=learner, llm_gate=0.0, learn=True)
-result = agent.handle(dict(utterance="I am thirsty", time="evening", wanted="cup"), ToyWorld(table))
+agent = ReferenceAgent(robot=robot, net=net, llm=learner, llm_gate=0.0, learn=True)
+result = agent.handle(dict(utterance=request, time=time, wanted=wanted), ToyWorld(table))
 mind = agent.last_mind
+print("knowledge:", about)
 print("decided:", result["decided"], "| outcome:", result["outcome"], "| attempts:", result["attempts"])
 ```
 
@@ -42,7 +45,7 @@ Try it (after the setup above):
 
 ```python
 print(mind.read("candidates"))                      # what the camera found
-print(mind.read("percepts")["cup_1"].to_text())     # the frame of one object
+print(mind.read("percepts")[table[0]["name"]].to_text())   # the frame of one object
 print(sorted(f for f in mind.read("facts") if f[0] == "perceived"))
 ```
 
@@ -56,10 +59,10 @@ The robot works out what the request means here and now. It builds a conceptual 
 
 | Codelet | What it does | Reads | Writes |
 | --- | --- | --- | --- |
-| [`ContextGraphCodelet`](../src/consa/robotics/codelets.py#L90) | The request as a Sowa conceptual graph, plus semantic-network evidence. | request, percepts, candidates | situation, evidence, unknown_words |
-| [`ReasonerCodelet`](../src/consa/robotics/codelets.py#L128) | A reasoner (any callable) scores every candidate and 'none'. | request, candidates, percepts, evidence | ranking, decision |
-| [`DeliberationCodelet`](../src/consa/robotics/codelets.py#L148) | A language model re-decides when the reasoner is unsure. Activation = 1 - margin between the top two options; with threshold t the model is consulted only when activation >= t (t = 0 asks every time). | ranking, evidence, request, candidates, percepts | decision, llm_info, llm_prompt |
-| [`EpisodicRecallCodelet`](../src/consa/robotics/codelets.py#L194) | If a past episode matches this situation (same words, time and last hand-over) and the person then said which object they wanted, and that object is on the table, follow the episode. Activation = match score; threshold 1.0 = exact situation match only. | request, episodic, candidates, percepts, decision | decision, firings |
+| [`ContextGraphCodelet`](../src/consa/robotics/codelets.py#L73) | The request as a Sowa conceptual graph, plus semantic-network evidence. | request, percepts, candidates | situation, evidence, unknown_words |
+| [`ReasonerCodelet`](../src/consa/robotics/codelets.py#L111) | A reasoner (any callable) scores every candidate and 'none'. | request, candidates, percepts, evidence | ranking, decision |
+| [`DeliberationCodelet`](../src/consa/robotics/codelets.py#L131) | A language model re-decides when the reasoner is unsure. Activation = 1 - margin between the top two options; with threshold t the model is consulted only when activation >= t (t = 0 asks every time). | ranking, evidence, request, candidates, percepts | decision, llm_info, llm_prompt |
+| [`EpisodicRecallCodelet`](../src/consa/robotics/codelets.py#L177) | If a past episode matches this situation (same words, time and last hand-over) and the person then said which object they wanted, and that object is on the table, follow the episode. Activation = match score; threshold 1.0 = exact situation match only. | request, episodic, candidates, percepts, decision | decision, firings |
 
 Try it (after the setup above):
 
@@ -80,8 +83,8 @@ The robot checks the choice against its body and then acts. Feasibility rules re
 
 | Codelet | What it does | Reads | Writes |
 | --- | --- | --- | --- |
-| [`RuleCodelet`](../src/consa/robotics/codelets.py#L227) | Walk the ranking from the current decision until a candidate passes the feasibility rules for this robot, or abstain if 'none' ranks higher. | decision, ranking, percepts, candidates, robot, facts | decision, facts, firings |
-| [`ExecutionCodelet`](../src/consa/robotics/codelets.py#L264) | Grasp and hand over the chosen object (following a stored skill if one exists). | decision, world, candidates, percepts | outcome, facts, plan |
+| [`RuleCodelet`](../src/consa/robotics/codelets.py#L210) | Walk the ranking from the current decision until a candidate passes the feasibility rules for this robot, or abstain if 'none' ranks higher. | decision, ranking, percepts, candidates, robot, facts | decision, facts, firings |
+| [`ExecutionCodelet`](../src/consa/robotics/codelets.py#L247) | Grasp and hand over the chosen object (following a stored skill if one exists). | decision, world, candidates, percepts | outcome, facts, plan |
 
 Try it (after the setup above):
 
@@ -100,7 +103,7 @@ Only when the attempt failed. Repair rules look at what went wrong (slipped, dro
 
 | Codelet | What it does | Reads | Writes |
 | --- | --- | --- | --- |
-| [`MonitorCodelet`](../src/consa/robotics/codelets.py#L292) | Active when the attempt failed; repair rules decide whether to re-plan, then retry the same object once (full = re-perceive and re-plan, blind = repeat the same grasp, none = no repair). | outcome, facts, world, percepts, robot | outcome, facts, firings |
+| [`MonitorCodelet`](../src/consa/robotics/codelets.py#L275) | Active when the attempt failed; repair rules decide whether to re-plan, then retry the same object once (full = re-perceive and re-plan, blind = repeat the same grasp, none = no repair). | outcome, facts, world, percepts, robot | outcome, facts, firings |
 
 Try it (after the setup above):
 
@@ -119,14 +122,14 @@ The robot compares its choice with what the person wanted (the feedback) and sto
 
 | Codelet | What it does | Reads | Writes |
 | --- | --- | --- | --- |
-| [`EpisodeCodelet`](../src/consa/robotics/codelets.py#L326) | Judge the decision against the person's feedback and store the episode. | request, situation, decision, firings, outcome, candidates, percepts | episodic |
+| [`EpisodeCodelet`](../src/consa/robotics/codelets.py#L309) | Judge the decision against the person's feedback and store the episode. | request, situation, decision, firings, outcome, candidates, percepts | episodic |
 
 Try it (after the setup above):
 
 ```python
 episodes = mind.read("episodic")
 print(len(episodes), "episode(s) stored")
-result2 = agent.handle(dict(utterance="I am thirsty", time="evening", wanted="cup"), ToyWorld(table))
+result2 = agent.handle(dict(utterance=request, time=time, wanted=wanted), ToyWorld(table))
 print("second time decided by:", result2["decided_by"])
 ```
 
@@ -140,7 +143,7 @@ Optional, and off by default. With a learner attached, each piece of feedback be
 
 | Codelet | What it does | Reads | Writes |
 | --- | --- | --- | --- |
-| [`LearningCodelet`](../src/consa/robotics/codelets.py#L352) | Store the feedback as a training example for the language model; consolidate (gated update) when the batch is full. Activation = share of the update batch collected, so it runs at 1.0. | request, ranking, evidence, candidates, percepts | learning |
+| [`LearningCodelet`](../src/consa/robotics/codelets.py#L335) | Store the feedback as a training example for the language model; consolidate (gated update) when the batch is full. Activation = share of the update batch collected, so it runs at 1.0. | request, ranking, evidence, candidates, percepts | learning |
 
 Try it (after the setup above):
 

@@ -59,25 +59,35 @@ STAGE_TEXT = {
 TUTORIAL = {"remember": "T03", "understand": "T04", "apply": "T05", "analyze": "T05", "evaluate": "T06",
             "create": "T09"}
 
-SETUP = '''from consa.robotics import ReferenceAgent, ToyWorld
-from consa.robotics.mini_kb import mini_kb
+EXAMPLE = '''request, time, objects = "I am thirsty", "evening", ["cup", "bottle", "book", "apple"]
+robot, wanted = "ur5", "cup"'''
+
+INPUTS = '''from consa.support import ask_text, ask_list, ask_choice
+request = ask_text("Your request", example="I am thirsty")
+time = ask_text("Time of day", example="evening")
+objects = ask_list("Objects on the table", example="cup, bottle, book, apple")
+robot = ask_choice("Robot", ["ur5", "mybuddy", "baxter"], example="ur5")
+wanted = ask_choice("Which object do you really want?", objects, example=objects[0])'''
+
+SETUP = '''from consa.robotics import ReferenceAgent, ToyWorld, measured_table
+from consa.robotics.ask import knowledge
 from consa.learning import CountingLearner
 
-table = [
-    dict(name="cup_1", label="cup", distance_m=0.20, grasp_width_m=0.05, fail=["slipped"]),
-    dict(name="bottle_1", label="bottle", distance_m=0.22, grasp_width_m=0.06, mass_kg=0.48),
-    dict(name="book_1", label="book", distance_m=0.18, grasp_width_m=0.03),
-    dict(name="apple_1", label="apple", distance_m=0.21, grasp_width_m=0.06),
-]
+net, about = knowledge()                      # ConceptNet if you built it (T4), otherwise mini_kb
+table = measured_table(objects, seed=0)       # simulated camera measurements of your objects
+for o in table:                               # scripted failure (no physics here): the first grasp
+    if o["label"] == wanted:                  # of the wanted object slips, so Analyze has work to do
+        o["fail"] = ["slipped"]
 learner = CountingLearner(every=1)            # learns after every request (for the demo)
-agent = ReferenceAgent(robot="mybuddy", net=mini_kb(), llm=learner, llm_gate=0.0, learn=True)
-result = agent.handle(dict(utterance="I am thirsty", time="evening", wanted="cup"), ToyWorld(table))
+agent = ReferenceAgent(robot=robot, net=net, llm=learner, llm_gate=0.0, learn=True)
+result = agent.handle(dict(utterance=request, time=time, wanted=wanted), ToyWorld(table))
 mind = agent.last_mind
+print("knowledge:", about)
 print("decided:", result["decided"], "| outcome:", result["outcome"], "| attempts:", result["attempts"])'''
 
 CELL = {
     "remember": '''print(mind.read("candidates"))                      # what the camera found
-print(mind.read("percepts")["cup_1"].to_text())     # the frame of one object
+print(mind.read("percepts")[table[0]["name"]].to_text())   # the frame of one object
 print(sorted(f for f in mind.read("facts") if f[0] == "perceived"))''',
     "understand": '''print(mind.read("situation").linear_form())         # the conceptual graph
 for line in mind.read("evidence")[:4]:              # knowledge paths from the semantic network
@@ -89,7 +99,7 @@ print(mind.read("decision"))                        # the object that passed the
 print([f for f in mind.read("firings") if f[0].startswith("R6")])   # the repair rule''',
     "evaluate": '''episodes = mind.read("episodic")
 print(len(episodes), "episode(s) stored")
-result2 = agent.handle(dict(utterance="I am thirsty", time="evening", wanted="cup"), ToyWorld(table))
+result2 = agent.handle(dict(utterance=request, time=time, wanted=wanted), ToyWorld(table))
 print("second time decided by:", result2["decided_by"])''',
     "create": '''print(mind.read("learning"))                        # the update, kept or rolled back
 print(result["stages"]["create"])''',
@@ -123,8 +133,9 @@ def make_md(D):
            "stage yourself, open [`T11_explore_the_cycle.ipynb`](../tutorials/T11_explore_the_cycle.ipynb). "
            "Words in **bold** are in the [glossary](glossary.md).", "",
            " → ".join(f"[{d['stage'].capitalize()}](#{i + 1}-{d['stage']})" for i, d in enumerate(D)), "",
-           "All examples below use this run (a myBuddy robot, four objects, \"I am thirsty\" in the evening):",
-           "", "```python", SETUP, "```", ""]
+           "All examples below use this run. In the notebook you type the request, objects and robot; "
+           "the page shows the example answers:",
+           "", "```python", EXAMPLE, "", SETUP, "```", ""]
     for i, d in enumerate(D):
         out += [f"## {i + 1}. {d['stage'].capitalize()}", "", f"*{d['role']}*", "", d["text"], "",
                 "| Codelet | What it does | Reads | Writes |", "| --- | --- | --- | --- |"]
@@ -190,7 +201,7 @@ details{{margin-top:12px}} a{{color:#2f5d8a}}
 </div><section id="panel" aria-live="polite"></section></main>
 <script>
 const D = {payload};
-const SETUP = {json.dumps(SETUP)};
+const SETUP = {json.dumps(EXAMPLE + "\n\n" + SETUP)};
 const esc = s => s.replace(/[&<>]/g, c => ({{"&":"&amp;","<":"&lt;",">":"&gt;"}})[c]);
 document.getElementById("setup").textContent = SETUP;
 function show(i) {{
@@ -230,16 +241,20 @@ def make_nb(D):
                       "**Goal:** see what each of the six Bloom stages does in one real request, by reading the "
                       "memories each stage wrote.\n\n**Time:** 20 minutes. **Before:** T2 and T8.\n\n"
                       "The same content, clickable: `docs/bloom_cycle.html`."))
-    n.cells.append(md("## Setup\nA myBuddy robot, four objects, \"I am thirsty\" in the evening. The cup slips "
-                      "on the first try, and the bottle is too heavy for myBuddy."))
+    n.cells.append(md("## Your inputs\nType your own request, objects and robot, and the object you really "
+                      "want (press Enter to keep the example)."))
+    n.cells.append(code(INPUTS))
+    n.cells.append(md("## Setup\nThe camera measurements are simulated. The first grasp of the object you want "
+                      "is scripted to slip, because this toy world has no physics and Analyze needs a failure "
+                      "to repair."))
     n.cells.append(code(SETUP))
     for i, d in enumerate(D):
         names = ", ".join(f"`{c['name']}`" for c in d["codelets"])
         n.cells.append(md(f"## {i + 1}. {d['stage'].capitalize()}\n*{d['role']}*\n\n{d['text']}\n\n"
                           f"Codelets: {names}."))
         n.cells.append(code(d["cell"]))
-    n.cells.append(md("## Your turn\nChange the request to \"I am bored\" and run all cells again. Which stage "
-                      "changes most? Then try the graded exercises in `exercises/`."))
+    n.cells.append(md("## Your turn\nRun the notebook again with another request and robot (try myBuddy, whose "
+                      "reach is only 0.28 m). Which stage changes most? Then try the graded exercises in `exercises/`."))
     for c in n.cells:
         c.pop("id", None)
     n.nbformat_minor = 4

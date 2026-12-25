@@ -77,3 +77,32 @@ def robot_frame(onto: Ontology, robot: str):
     """Instance frame of one robot, e.g. robot_frame(onto, 'mybuddy')."""
     cname = ROBOTS[robot][0] if robot in ROBOTS else robot
     return onto.frame(cname, f"this {cname}")
+
+
+def class_for(onto: Ontology, label: str, net=None) -> str:
+    """The class of an object the ontology may not know. A known label is returned as it is.
+
+    An unknown label is added as a new class. Its parent is a known class that the semantic
+    network links to it by IsA: first directly, then through one more IsA step. The network is
+    undirected, so a two-step link can run sideways (towel - wash cloth - ball); a two-step
+    parent must therefore be a general class (one with subclasses) reached at least twice.
+    With no such link the parent is the root class. Returns the parent's name for a new class,
+    or the label itself when it was already known."""
+    if label in onto:
+        return label
+    from collections import Counter
+    first = [t for t, r, _w in (net.neighbours(label) if net is not None else []) if r == "IsA"]
+    direct = Counter(t.replace("_", " ") for t in first if t.replace("_", " ") in onto)
+    parent = direct.most_common(1)[0][0] if direct else None
+    if parent is None and first:
+        votes = Counter()
+        for t in first[:50]:
+            for t2, r2, _w in net.neighbours(t):
+                t2 = t2.replace("_", " ")
+                if r2 == "IsA" and t2 != label and t2 in onto and onto.subclasses(t2):
+                    votes[t2] += 1
+        best = votes.most_common(1)
+        parent = best[0][0] if best and best[0][1] >= 2 else None
+    parent = parent or onto.root.name
+    onto.cls(label, parent)
+    return parent

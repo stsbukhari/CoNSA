@@ -48,26 +48,9 @@ class PerceptionCodelet(ConsaCodelet):
         self.onto, self.measure, self.net = ontology, measure, net
 
     def new_class(self, label: str) -> str:
-        """An object whose class the ontology does not know: add the class, under the first known
-        class the semantic network says it is (IsA, up to two steps), or under 'thing'. It has no
-        typical slots, so only what the camera measures is known about it."""
-        parent, seen, layer = None, {label}, [label]
-        for _ in range(2):
-            nxt = []
-            for c in layer:
-                for t, r, _w in (self.net.neighbours(c) if self.net is not None else []):
-                    t = t.replace("_", " ")
-                    if r == "IsA" and t not in seen:
-                        if t in self.onto and t != label:
-                            parent = parent or t
-                        seen.add(t)
-                        nxt.append(t)
-            if parent:
-                break
-            layer = nxt
-        parent = parent or self.onto.root.name
-        self.onto.cls(label, parent)
-        return parent
+        """An object whose class the ontology does not know: see consa.robotics.household.class_for."""
+        from consa.robotics.household import class_for
+        return class_for(self.onto, label, self.net)
 
     def proc(self):
         world, frames, facts, new = self.get("world"), {}, set(), []

@@ -121,3 +121,27 @@ class ToyWorld:
             quality *= 0.1
         return dict(status=status, quality=quality, required_force_N=f_req, crush_force_N=f_crush,
                     clearance_m=clearance)
+
+
+def measured_table(labels, seed: int = 0, ontology=None) -> list[dict]:
+    """A ToyWorld table for any object names, as a camera would measure it: each object gets a
+    name (cup_1), a distance from the robot (0.15 to 0.60 m) and a grasp width. Widths and masses
+    come from the household ontology's typical values when the object is known there, otherwise
+    the width is drawn at random (20 to 80 mm) and the mass is left unknown. The numbers are
+    simulated measurements, different for each seed."""
+    import random
+    from consa.robotics.household import household_ontology
+    onto = ontology or household_ontology()
+    rng, out, count = random.Random(seed), [], {}
+    for lab in labels:
+        lab = str(lab).strip().lower()
+        count[lab] = count.get(lab, 0) + 1
+        o = dict(name=f"{lab.replace(' ', '_')}_{count[lab]}", label=lab, distance_m=round(rng.uniform(0.15, 0.60), 2))
+        known = lab in onto
+        w = onto[lab].slot("typical_grasp_width_m") if known else None
+        o["grasp_width_m"] = round(w * rng.uniform(0.9, 1.1), 3) if w else round(rng.uniform(0.02, 0.08), 3)
+        m = onto[lab].slot("typical_mass_kg") if known else None
+        if m:
+            o["mass_kg"] = round(m * rng.uniform(0.85, 1.15), 3)
+        out.append(o)
+    return out

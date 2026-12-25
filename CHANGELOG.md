@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Tutorials take their inputs from the student: every request, object, number and setting in T01 to
+  T11 is typed in (`consa.support.ask_text`, `ask_list`, `ask_number`, `ask_choice`; the example
+  answer is used when there is no keyboard, or with `CONSA_EXAMPLES=1`). T01 is rewritten: three
+  codelets (Listen, LookUp, Choose) work out the answer from CoNSA's knowledge instead of a written
+  rule. `measured_table()` gives simulated camera measurements for any objects. New objects get their
+  class from direct IsA links, or from a general class reached at least twice in two steps
+  (`consa.robotics.household.class_for`), so a sideways link in the undirected network no longer
+  makes a towel a kind of ball. What stays fixed (task models, scripted failures in the toy world,
+  graded exercise cases) is explained where it appears.
+
 - Word lists audited: negation words are no longer searched as knowledge and the agent says it ignored
   them; STOPWORDS documented as editable configuration; the class demo can use the full ConceptNet
   (`--knowledge conceptnet`) and its README says the small knowledge file is fitted to its examples.

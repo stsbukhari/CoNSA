@@ -54,7 +54,7 @@ You need only Python 3.10+ on Windows, macOS or Linux. No database, GPU or robot
 1. Install (see [Installation](#installation); from a zip file works too). New to GitHub? Read
    [Using CoNSA from GitHub](docs/using_consa_from_github.md).
 2. Check it: `python -m consa check`, then watch a whole robot mind: `python -m consa demo`.
-3. Work through the tutorials in [`tutorials/`](tutorials), from one codelet to the full Bloom cycle with learning:
+3. Work through the tutorials in [`tutorials/`](tutorials), from one codelet to the full Bloom cycle with learning: Each tutorial asks you for your own request, objects and numbers (press Enter to keep the example).
 
 | | Tutorial | You learn |
 | --- | --- | --- |

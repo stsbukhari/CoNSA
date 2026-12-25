@@ -33,6 +33,14 @@ write your answers in a comment or hand them in.
 Each exercise runs in a second or two on a laptop, with no robot, GPU or database. The
 [Bloom-cycle guide](../docs/bloom_cycle.md) and the [glossary](../docs/glossary.md) help with the words.
 
+## Why the exercises use fixed cases
+
+The tutorials take every request, object and number from you. The exercises cannot: a checker
+can only give points if it knows the right answer, so each exercise states its cases (a table, a
+request, a limit) and the checker tests your code on those and on a few more you have not seen.
+These are test cases, not knowledge the robot is given. Once an exercise passes, run your code on
+your own inputs too, for example with `python -m consa ask`, which asks for your objects and requests.
+
 ## For teachers
 
 Model solutions are in [`solutions/`](solutions/) and pass the checker
