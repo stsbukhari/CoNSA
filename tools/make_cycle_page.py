@@ -85,6 +85,8 @@ mind = agent.last_mind
 print("knowledge:", about)
 print("decided:", result["decided"], "| outcome:", result["outcome"], "| attempts:", result["attempts"])'''
 
+PAGE_SETUP = EXAMPLE + "\n\n" + SETUP
+
 CELL = {
     "remember": '''print(mind.read("candidates"))                      # what the camera found
 print(mind.read("percepts")[table[0]["name"]].to_text())   # the frame of one object
@@ -201,7 +203,7 @@ details{{margin-top:12px}} a{{color:#2f5d8a}}
 </div><section id="panel" aria-live="polite"></section></main>
 <script>
 const D = {payload};
-const SETUP = {json.dumps(EXAMPLE + "\n\n" + SETUP)};
+const SETUP = {json.dumps(PAGE_SETUP)};
 const esc = s => s.replace(/[&<>]/g, c => ({{"&":"&amp;","<":"&lt;",">":"&gt;"}})[c]);
 document.getElementById("setup").textContent = SETUP;
 function show(i) {{
