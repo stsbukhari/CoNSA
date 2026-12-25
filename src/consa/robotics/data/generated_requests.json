@@ -1,0 +1,49 @@
+{
+ "_about": "Templates for consa.robotics.dataset.generate: a need phrase and the objects that satisfy it. The simulated person prefers the first object in the evening and the second at other times. Requests generated from these follow these templates, so they test mechanisms, not language. Pass your own with generate(n, templates=...).",
+ "templates": {
+  "I am thirsty": [
+   "cup",
+   "bottle",
+   "can"
+  ],
+  "I am hungry": [
+   "apple",
+   "banana",
+   "orange"
+  ],
+  "I am bored": [
+   "book",
+   "ball",
+   "remote"
+  ],
+  "I want to write a note": [
+   "pen",
+   "marker"
+  ],
+  "I need to call my mother": [
+   "phone"
+  ],
+  "Let us watch tv": [
+   "remote"
+  ],
+  "What time is it": [
+   "watch"
+  ],
+  "My hands are dirty": [
+   "soap",
+   "sponge"
+  ],
+  "I want to play": [
+   "ball",
+   "toy block"
+  ],
+  "I cannot see well": [
+   "glasses case"
+  ]
+ },
+ "times": [
+  "morning",
+  "afternoon",
+  "evening"
+ ]
+}

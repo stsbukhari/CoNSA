@@ -1,0 +1,248 @@
+{
+ "_about": "Household ontology of the CoNSA reference architecture. Every value is an illustrative household figure chosen for teaching and simulation, not a measurement; robot payload and reach are the published values. Edit this file, or pass your own to household_ontology(path), to model another home or robot.",
+ "root": "thing",
+ "classes": [
+  [
+   "artifact",
+   "thing",
+   {}
+  ],
+  [
+   "natural object",
+   "thing",
+   {}
+  ],
+  [
+   "container",
+   "artifact",
+   {
+    "affordance": "drinkable",
+    "fragile": true
+   }
+  ],
+  [
+   "food",
+   "natural object",
+   {
+    "affordance": "edible",
+    "perishable": true
+   }
+  ],
+  [
+   "fruit",
+   "food",
+   {}
+  ],
+  [
+   "electronic device",
+   "artifact",
+   {
+    "fragile": true
+   }
+  ],
+  [
+   "stationery",
+   "artifact",
+   {
+    "affordance": "writable"
+   }
+  ],
+  [
+   "toiletry",
+   "artifact",
+   {
+    "affordance": "cleanable"
+   }
+  ],
+  [
+   "toy",
+   "artifact",
+   {
+    "affordance": "playable"
+   }
+  ],
+  [
+   "accessory",
+   "artifact",
+   {
+    "affordance": "wearable"
+   }
+  ],
+  [
+   "printed matter",
+   "artifact",
+   {
+    "affordance": "readable"
+   }
+  ]
+ ],
+ "objects": {
+  "cup": {
+   "parent": "container",
+   "typical_mass_kg": 0.2,
+   "typical_length_m": 0.1,
+   "fragility": 0.8,
+   "friction": 0.5,
+   "typical_grasp_width_m": 0.075
+  },
+  "bottle": {
+   "parent": "container",
+   "typical_mass_kg": 0.5,
+   "typical_length_m": 0.18,
+   "fragility": 0.2,
+   "friction": 0.4,
+   "typical_grasp_width_m": 0.065,
+   "fragile": false
+  },
+  "can": {
+   "parent": "container",
+   "typical_mass_kg": 0.35,
+   "typical_length_m": 0.12,
+   "fragility": 0.3,
+   "friction": 0.35,
+   "typical_grasp_width_m": 0.066,
+   "fragile": false
+  },
+  "apple": {
+   "parent": "fruit",
+   "typical_mass_kg": 0.18,
+   "typical_length_m": 0.08,
+   "fragility": 0.4,
+   "friction": 0.6,
+   "typical_grasp_width_m": 0.075
+  },
+  "orange": {
+   "parent": "fruit",
+   "typical_mass_kg": 0.2,
+   "typical_length_m": 0.08,
+   "fragility": 0.3,
+   "friction": 0.7,
+   "typical_grasp_width_m": 0.075
+  },
+  "banana": {
+   "parent": "fruit",
+   "typical_mass_kg": 0.12,
+   "typical_length_m": 0.17,
+   "fragility": 0.6,
+   "friction": 0.6,
+   "typical_grasp_width_m": 0.035
+  },
+  "phone": {
+   "parent": "electronic device",
+   "typical_mass_kg": 0.18,
+   "typical_length_m": 0.15,
+   "fragility": 0.7,
+   "friction": 0.45,
+   "typical_grasp_width_m": 0.075,
+   "affordance": "callable"
+  },
+  "remote": {
+   "parent": "electronic device",
+   "typical_mass_kg": 0.12,
+   "typical_length_m": 0.17,
+   "fragility": 0.4,
+   "friction": 0.5,
+   "typical_grasp_width_m": 0.045,
+   "affordance": "playable"
+  },
+  "watch": {
+   "parent": "accessory",
+   "typical_mass_kg": 0.05,
+   "typical_length_m": 0.07,
+   "fragility": 0.7,
+   "friction": 0.5,
+   "typical_grasp_width_m": 0.04
+  },
+  "glasses case": {
+   "parent": "accessory",
+   "typical_mass_kg": 0.1,
+   "typical_length_m": 0.15,
+   "fragility": 0.3,
+   "friction": 0.5,
+   "typical_grasp_width_m": 0.06
+  },
+  "pen": {
+   "parent": "stationery",
+   "typical_mass_kg": 0.01,
+   "typical_length_m": 0.14,
+   "fragility": 0.1,
+   "friction": 0.4,
+   "typical_grasp_width_m": 0.01,
+   "fragile": false
+  },
+  "marker": {
+   "parent": "stationery",
+   "typical_mass_kg": 0.02,
+   "typical_length_m": 0.13,
+   "fragility": 0.1,
+   "friction": 0.45,
+   "typical_grasp_width_m": 0.018,
+   "fragile": false
+  },
+  "book": {
+   "parent": "printed matter",
+   "typical_mass_kg": 0.3,
+   "typical_length_m": 0.2,
+   "fragility": 0.1,
+   "friction": 0.55,
+   "typical_grasp_width_m": 0.03
+  },
+  "soap": {
+   "parent": "toiletry",
+   "typical_mass_kg": 0.12,
+   "typical_length_m": 0.09,
+   "fragility": 0.2,
+   "friction": 0.25,
+   "typical_grasp_width_m": 0.06
+  },
+  "sponge": {
+   "parent": "toiletry",
+   "typical_mass_kg": 0.03,
+   "typical_length_m": 0.1,
+   "fragility": 0.0,
+   "friction": 0.9,
+   "typical_grasp_width_m": 0.07
+  },
+  "ball": {
+   "parent": "toy",
+   "typical_mass_kg": 0.1,
+   "typical_length_m": 0.08,
+   "fragility": 0.0,
+   "friction": 0.7,
+   "typical_grasp_width_m": 0.07
+  },
+  "toy block": {
+   "parent": "toy",
+   "typical_mass_kg": 0.05,
+   "typical_length_m": 0.05,
+   "fragility": 0.1,
+   "friction": 0.6,
+   "typical_grasp_width_m": 0.05
+  }
+ },
+ "robot_class": {
+  "name": "manipulator arm",
+  "parent": "robot",
+  "gripper_max_opening_m": 0.085
+ },
+ "robots": {
+  "ur5": {
+   "class_name": "UR5",
+   "payload_kg": 5.0,
+   "reach_m": 0.85,
+   "dof": 6
+  },
+  "mybuddy": {
+   "class_name": "myBuddy 280",
+   "payload_kg": 0.25,
+   "reach_m": 0.28,
+   "dof": 6
+  },
+  "baxter": {
+   "class_name": "Baxter",
+   "payload_kg": 2.2,
+   "reach_m": 1.21,
+   "dof": 7
+  }
+ }
+}
