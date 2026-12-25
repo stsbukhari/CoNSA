@@ -33,6 +33,8 @@ os.environ["CONSA_HOME"] = ROOT
 PY = sys.executable
 W = os.path.join(ROOT, "work", "video")
 ROBOTS = {"1": "ur5", "2": "baxter", "3": "mybuddy"}
+# The objects the demo can show: one per 3D model that get_assets.py downloads, so the list is fixed by
+# the assets, not by the reasoning (any request is accepted). The full list is in demo/README.md.
 OBJECTS = ["apple", "ball", "banana", "book", "bottle", "can", "cup", "glasses case", "marker", "orange", "pen",
            "phone", "remote", "soap", "sponge", "toy block", "watch"]
 MYBUDDY_SKIP = {"book", "glasses case", "remote", "bottle"}      # too large for the small arm (as in the experiments)

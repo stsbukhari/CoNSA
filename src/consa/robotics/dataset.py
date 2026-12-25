@@ -12,33 +12,37 @@ needed before claiming anything about language.
 """
 from __future__ import annotations
 
+import json
+import os
 import random
 
 from consa.robotics.household import OBJECTS, PHYSICAL, ROBOTS
 
-# need phrase -> labels that satisfy it. The simulated person prefers the first in the evening and
-# the second at other times; when there are two or more, both are put on the table, so the time of
-# day matters and commonsense knowledge alone cannot always pick the right one.
-TEMPLATES = {
-    "I am thirsty": ["cup", "bottle", "can"],
-    "I am hungry": ["apple", "banana", "orange"],
-    "I am bored": ["book", "ball", "remote"],
-    "I want to write a note": ["pen", "marker"],
-    "I need to call my mother": ["phone"],
-    "Let us watch tv": ["remote"],
-    "What time is it": ["watch"],
-    "My hands are dirty": ["soap", "sponge"],
-    "I want to play": ["ball", "toy block"],
-    "I cannot see well": ["glasses case"],
-}
-TIMES = ["morning", "afternoon", "evening"]
+DATA = os.path.join(os.path.dirname(__file__), "data", "generated_requests.json")
+
+
+def load_templates(path: str | None = None) -> tuple[dict, list]:
+    """(templates, times) from a JSON file; the shipped data/generated_requests.json by default.
+    templates maps a need phrase to the labels that satisfy it. The simulated person prefers the
+    first in the evening and the second at other times; when there are two or more, both are put on
+    the table, so the time of day matters and knowledge alone cannot always pick the right one."""
+    with open(path or DATA, encoding="utf-8") as f:
+        d = json.load(f)
+    return d["templates"], d["times"]
+
+
+TEMPLATES, TIMES = load_templates()
 
 FEATURES = ["evidence_sum", "n_paths", "evidence_max", "mass_kg", "grasp_width_m", "distance_m",
             "fragility", "friction", "liftable", "reachable"]
 
 
-def generate(n: int, seed: int = 0, n_objects: int = 4) -> list[tuple[dict, list[dict]]]:
-    """n (request, table) pairs; request has utterance, time and wanted (a label)."""
+def generate(n: int, seed: int = 0, n_objects: int = 4, templates: dict | None = None,
+             times: list | None = None) -> list[tuple[dict, list[dict]]]:
+    """n (request, table) pairs; request has utterance, time and wanted (a label).
+    templates and times default to data/generated_requests.json; the labels must be household
+    objects (data/household.json)."""
+    TEMPLATES, TIMES = (templates or globals()["TEMPLATES"]), (times or globals()["TIMES"])
     rng = random.Random(seed)
     labels = list(OBJECTS)
     out = []

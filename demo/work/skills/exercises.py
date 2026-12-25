@@ -48,6 +48,8 @@ CFG = {   # rules, check_grasp, check_place, retry
     "consa_nomonitor": (True, False, False, "none"),
     "consa_norules":   (False, True, True, "relocate"),
 }
+# The A9 experiment protocol: which objects form each exercise and the colour rule were fixed before any
+# run and must stay as they are, so these results can be repeated (they match the experiment code).
 FOOD = ["strawberry", "lemon", "peach", "plum"]
 NOTFOOD = ["racquetball", "golf ball", "marker", "cup"]
 WARM = ["strawberry", "lemon", "peach", "plum", "cup"]       # texture mean hue/sat, fixed beforehand

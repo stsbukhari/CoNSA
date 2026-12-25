@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import importlib
 import platform
+import random
 import sys
 
 
@@ -50,11 +51,14 @@ def check() -> int:
     assert m.read("greeting") == "hello"
     _ok("a codelet ran in a cognitive cycle")
     from consa.robotics import ReferenceAgent, ToyWorld
+    from consa.robotics.dataset import generate
     from consa.robotics.mini_kb import mini_kb
-    out = ReferenceAgent(net=mini_kb()).handle(dict(utterance="I am thirsty"),
-                                               ToyWorld([dict(name="cup_1", label="cup")]))
-    assert out["decided"] == "cup_1"
-    _ok("the reference agent handed over a cup through all six Bloom stages")
+    from consa.cycle.bloom import BLOOM_STAGES
+    rq, table = generate(1, seed=random.randrange(10 ** 6))[0]        # any generated request will do
+    out = ReferenceAgent(net=mini_kb()).handle(rq, ToyWorld(table))
+    assert list(out["stages"]) == list(BLOOM_STAGES)
+    _ok(f"the reference agent ran all six Bloom stages on a generated request ({rq['utterance']!r} -> "
+        f"{out['decided'] or 'nothing'})")
     _opt("neo4j", "large semantic network in a Neo4j database")
     _opt("torch", "tiny LLM that learns (pip install consa[llm])")
     print("CoNSA is ready. Next: python -m consa demo, then the tutorials/ notebooks.")
@@ -62,14 +66,19 @@ def check() -> int:
 
 
 def demo() -> int:
-    from consa.robotics import ReferenceAgent, ToyWorld
+    """One request of yours through the six Bloom stages (the example answers if you press Enter)."""
+    from consa.robotics import ReferenceAgent, ToyWorld, measured_table
     from consa.robotics.agent import stage_report
-    from consa.robotics.mini_kb import mini_kb
-    table = [dict(name="cup_1", label="cup", distance_m=0.20, grasp_width_m=0.07, fail=["slipped"]),
-             dict(name="book_1", label="book", distance_m=0.18, grasp_width_m=0.03)]
-    agent = ReferenceAgent(robot="mybuddy", net=mini_kb())
-    for rq in (dict(utterance="I am thirsty", time="evening", wanted="cup"),
-               dict(utterance="I am bored", time="evening", wanted="book")):
+    from consa.robotics.ask import knowledge
+    from consa.support import ask_choice, ask_list, ask_text
+    objects = ask_list("Objects on the table", example="cup, book, phone")
+    robot = ask_choice("Robot", ["ur5", "mybuddy", "baxter"], example="ur5")
+    net, about = knowledge()
+    print("knowledge:", about)
+    agent = ReferenceAgent(robot=robot, net=net)
+    table = measured_table(objects)                                     # simulated camera measurements
+    for i, example in enumerate(("I am thirsty", "I want to read"), 1):
+        rq = dict(utterance=ask_text(f"Request {i}", example=example))
         out = agent.handle(rq, ToyWorld(table))
         print(f"\n> {rq['utterance']}  ->  {out['decided'] or 'nothing'}  ({out['outcome']})")
         print(stage_report(out))

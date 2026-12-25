@@ -1,0 +1,473 @@
+{
+ "_about": "Test sets for benchmarks/everyday_requests.py. DEV was used while building the ConceptNet support; HELD_OUT was written on 2026-12-24 before any change was tried and must not be edited or used to tune anything, or its score stops being an honest measure. Add new requests as a new set.",
+ "DEV": [
+  {
+   "request": "I am thirsty",
+   "objects": [
+    "cup",
+    "book",
+    "remote",
+    "apple"
+   ],
+   "acceptable": [
+    "cup"
+   ]
+  },
+  {
+   "request": "I am hungry",
+   "objects": [
+    "watch",
+    "apple",
+    "banana",
+    "pen"
+   ],
+   "acceptable": [
+    "apple",
+    "banana"
+   ]
+  },
+  {
+   "request": "I am starving",
+   "objects": [
+    "orange",
+    "phone",
+    "book"
+   ],
+   "acceptable": [
+    "orange"
+   ]
+  },
+  {
+   "request": "I want to read",
+   "objects": [
+    "book",
+    "cup",
+    "ball"
+   ],
+   "acceptable": [
+    "book"
+   ]
+  },
+  {
+   "request": "I am bored",
+   "objects": [
+    "ball",
+    "sponge",
+    "soap"
+   ],
+   "acceptable": [
+    "ball"
+   ]
+  },
+  {
+   "request": "I want to call my mother",
+   "objects": [
+    "phone",
+    "cup",
+    "apple"
+   ],
+   "acceptable": [
+    "phone"
+   ]
+  },
+  {
+   "request": "My hands are dirty",
+   "objects": [
+    "soap",
+    "book",
+    "remote"
+   ],
+   "acceptable": [
+    "soap"
+   ]
+  },
+  {
+   "request": "I spilled my drink",
+   "objects": [
+    "sponge",
+    "pen",
+    "watch"
+   ],
+   "acceptable": [
+    "sponge"
+   ]
+  },
+  {
+   "request": "I want to watch a movie",
+   "objects": [
+    "remote",
+    "pen",
+    "apple"
+   ],
+   "acceptable": [
+    "remote"
+   ]
+  },
+  {
+   "request": "What time is it",
+   "objects": [
+    "watch",
+    "cup",
+    "book"
+   ],
+   "acceptable": [
+    "watch"
+   ]
+  },
+  {
+   "request": "I need to write something down",
+   "objects": [
+    "pen",
+    "apple",
+    "ball"
+   ],
+   "acceptable": [
+    "marker",
+    "pen"
+   ]
+  },
+  {
+   "request": "I want to play",
+   "objects": [
+    "toy block",
+    "book",
+    "soap"
+   ],
+   "acceptable": [
+    "toy block"
+   ]
+  },
+  {
+   "request": "I am cold",
+   "objects": [
+    "blanket",
+    "pen",
+    "apple"
+   ],
+   "acceptable": [
+    "blanket"
+   ]
+  },
+  {
+   "request": "I have a headache",
+   "objects": [
+    "pill bottle",
+    "ball",
+    "book"
+   ],
+   "acceptable": [
+    "pill bottle"
+   ]
+  },
+  {
+   "request": "I want to brush my teeth",
+   "objects": [
+    "toothbrush",
+    "cup",
+    "phone"
+   ],
+   "acceptable": [
+    "toothbrush"
+   ]
+  },
+  {
+   "request": "It is raining outside",
+   "objects": [
+    "umbrella",
+    "cup",
+    "pen"
+   ],
+   "acceptable": [
+    "umbrella"
+   ]
+  },
+  {
+   "request": "I want to listen to music",
+   "objects": [
+    "headphones",
+    "apple",
+    "sponge"
+   ],
+   "acceptable": [
+    "headphones"
+   ]
+  },
+  {
+   "request": "I need to cut paper",
+   "objects": [
+    "scissors",
+    "cup",
+    "book"
+   ],
+   "acceptable": [
+    "scissors"
+   ]
+  },
+  {
+   "request": "I want to take a photo",
+   "objects": [
+    "camera",
+    "spoon",
+    "book"
+   ],
+   "acceptable": [
+    "camera"
+   ]
+  },
+  {
+   "request": "I want some tea",
+   "objects": [
+    "mug",
+    "pen",
+    "ball"
+   ],
+   "acceptable": [
+    "mug"
+   ]
+  },
+  {
+   "request": "I want to eat soup",
+   "objects": [
+    "spoon",
+    "pen",
+    "remote"
+   ],
+   "acceptable": [
+    "spoon"
+   ]
+  },
+  {
+   "request": "I need to unlock the door",
+   "objects": [
+    "key",
+    "apple",
+    "book"
+   ],
+   "acceptable": [
+    "key"
+   ]
+  }
+ ],
+ "HELD_OUT": [
+  {
+   "request": "I want to go to sleep",
+   "objects": [
+    "pillow",
+    "cup",
+    "pen"
+   ],
+   "acceptable": [
+    "pillow"
+   ]
+  },
+  {
+   "request": "I need to dry my hands",
+   "objects": [
+    "towel",
+    "phone",
+    "apple"
+   ],
+   "acceptable": [
+    "towel"
+   ]
+  },
+  {
+   "request": "I want to drink coffee",
+   "objects": [
+    "mug",
+    "book",
+    "ball"
+   ],
+   "acceptable": [
+    "mug"
+   ]
+  },
+  {
+   "request": "I need to fix the shelf",
+   "objects": [
+    "hammer",
+    "apple",
+    "cup"
+   ],
+   "acceptable": [
+    "hammer"
+   ]
+  },
+  {
+   "request": "I want to wash my hair",
+   "objects": [
+    "shampoo",
+    "pen",
+    "remote"
+   ],
+   "acceptable": [
+    "shampoo"
+   ]
+  },
+  {
+   "request": "My nose is running",
+   "objects": [
+    "tissue",
+    "ball",
+    "book"
+   ],
+   "acceptable": [
+    "tissue"
+   ]
+  },
+  {
+   "request": "I want to draw a picture",
+   "objects": [
+    "pencil",
+    "spoon",
+    "phone"
+   ],
+   "acceptable": [
+    "pencil"
+   ]
+  },
+  {
+   "request": "It is very sunny",
+   "objects": [
+    "sunglasses",
+    "cup",
+    "book"
+   ],
+   "acceptable": [
+    "sunglasses"
+   ]
+  },
+  {
+   "request": "I want to make a sandwich",
+   "objects": [
+    "bread",
+    "pen",
+    "remote"
+   ],
+   "acceptable": [
+    "bread"
+   ]
+  },
+  {
+   "request": "I want to comb my hair",
+   "objects": [
+    "comb",
+    "cup",
+    "apple"
+   ],
+   "acceptable": [
+    "comb"
+   ]
+  },
+  {
+   "request": "I need to send an email",
+   "objects": [
+    "laptop",
+    "apple",
+    "soap"
+   ],
+   "acceptable": [
+    "laptop"
+   ]
+  },
+  {
+   "request": "I want to eat something sweet",
+   "objects": [
+    "chocolate",
+    "pen",
+    "phone"
+   ],
+   "acceptable": [
+    "chocolate"
+   ]
+  },
+  {
+   "request": "My feet are cold",
+   "objects": [
+    "socks",
+    "cup",
+    "book"
+   ],
+   "acceptable": [
+    "socks"
+   ]
+  },
+  {
+   "request": "I want to light a candle",
+   "objects": [
+    "matches",
+    "apple",
+    "pen"
+   ],
+   "acceptable": [
+    "matches"
+   ]
+  },
+  {
+   "request": "I need to sew a button",
+   "objects": [
+    "needle",
+    "ball",
+    "cup"
+   ],
+   "acceptable": [
+    "needle"
+   ]
+  },
+  {
+   "request": "I want to clean the floor",
+   "objects": [
+    "broom",
+    "book",
+    "apple"
+   ],
+   "acceptable": [
+    "broom"
+   ]
+  },
+  {
+   "request": "I am sweating",
+   "objects": [
+    "fan",
+    "pen",
+    "apple"
+   ],
+   "acceptable": [
+    "fan"
+   ]
+  },
+  {
+   "request": "I want to measure the table",
+   "objects": [
+    "tape measure",
+    "cup",
+    "book"
+   ],
+   "acceptable": [
+    "tape measure"
+   ]
+  },
+  {
+   "request": "I want to water the plants",
+   "objects": [
+    "watering can",
+    "phone",
+    "pen"
+   ],
+   "acceptable": [
+    "watering can"
+   ]
+  },
+  {
+   "request": "I need a bandage",
+   "objects": [
+    "first aid kit",
+    "ball",
+    "remote"
+   ],
+   "acceptable": [
+    "first aid kit"
+   ]
+  }
+ ]
+}

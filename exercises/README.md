@@ -33,18 +33,20 @@ write your answers in a comment or hand them in.
 Each exercise runs in a second or two on a laptop, with no robot, GPU or database. The
 [Bloom-cycle guide](../docs/bloom_cycle.md) and the [glossary](../docs/glossary.md) help with the words.
 
-## Why the exercises use fixed cases
+## New cases every run
 
-The tutorials take every request, object and number from you. The exercises cannot: a checker
-can only give points if it knows the right answer, so each exercise states its cases (a table, a
-request, a limit) and the checker tests your code on those and on a few more you have not seen.
-These are test cases, not knowledge the robot is given. Once an exercise passes, run your code on
-your own inputs too, for example with `python -m consa ask`, which asks for your objects and requests.
+The checker makes up its cases each time it runs: requests and tables from the request generator,
+a robot, settings such as thresholds and safety margins, even new words. It works out the expected
+answer from each case, so no exercise file holds a fixed answer, and code that only works for one
+example fails. The first line of the output gives the seed; `--seed N` repeats those cases when you
+want to debug a failure. Most files also run on their own (`python exercises/e02_first_codelet.py`)
+and ask for your own inputs.
 
 ## For teachers
 
 Model solutions are in [`solutions/`](solutions/) and pass the checker
 (`python exercises/check.py all --solutions`, which also runs in CI). Students can see them in this
-repository, so use these for practice and self-study. For marked work, change the numbers
-(seeds, distances, words) or write your own variants; the checker in `check.py` shows how to test them.
+repository, so use these for practice and self-study. Because the checker draws new cases
+every run, a solution that is copied still has to be understood to answer the questions in words; for
+marked work you can also write your own variants, and `check.py` shows how to test them.
 The questions in words (e06 and e07 especially) are where the understanding shows.

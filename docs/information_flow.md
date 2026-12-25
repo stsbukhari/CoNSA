@@ -5,6 +5,10 @@ This page follows one request, *"I am thirsty"* in the evening, through the refe
 The [architecture](architecture.md) and [reference architecture](reference_architecture.md)
 pages explain each part.
 
+The request and the objects here are one recorded example, so the numbers below can be checked
+against a real run. Nothing in CoNSA is specific to them: run your own request with
+`python -m consa ask`, or step through your own in tutorial T11.
+
 ![The reference architecture](images/reference_architecture.png)
 
 ## The rule behind every arrow

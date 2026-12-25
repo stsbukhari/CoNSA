@@ -17,12 +17,17 @@ from consa.robotics import ReferenceAgent, ToyWorld
 from consa.robotics.agent import stage_report
 from consa.robotics.dataset import generate
 from consa.robotics.mini_kb import mini_kb
+from consa.robotics.world import measured_table
+from consa.support import ask_choice, ask_list, ask_text
 
 print("=== Part 1: learning from one correction (Evaluate -> episodic memory -> Understand)\n")
-table = [dict(name="cup_1", label="cup", distance_m=0.20, grasp_width_m=0.07),
-         dict(name="bottle_1", label="bottle", distance_m=0.24, grasp_width_m=0.06)]
+objects = ask_list("Objects on the table", example="cup, bottle")
+utterance = ask_text("Your request", example="I am thirsty")
+time = ask_text("Time of day", example="evening")
+wanted = ask_choice("Which object do you really want?", objects, example=objects[0])
+table = measured_table(objects, seed=0)          # simulated camera measurements
 agent = ReferenceAgent(robot="ur5", net=mini_kb())
-request = dict(utterance="I am thirsty", time="evening", wanted="cup")   # this person drinks tea in the evening
+request = dict(utterance=utterance, time=time, wanted=wanted)
 for attempt in (1, 2):
     out = agent.handle(request, ToyWorld(table))
     print(f"--- request {attempt}: '{request['utterance']}' in the {request['time']} -> {out['decided']}"

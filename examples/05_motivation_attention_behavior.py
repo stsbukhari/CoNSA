@@ -13,7 +13,7 @@ from consa.attention import AttentionCodelet
 from consa.behavior import BehaviorNetwork, BehaviorNetworkCodelet, Competence
 from consa.memory import WorkingMemory
 from consa.motivational import AppraisalCodelet, Drive, GoalCodelet, MoodCodelet, MotivationalCodelet
-from consa.support import to_mermaid
+from consa.support import ask_list, ask_number, to_mermaid
 
 GOAL_STATE = {"recharge": "charged", "greet someone": "greeted"}
 
@@ -56,6 +56,8 @@ class Sleep(ConsaCodelet):
         self.put("forgotten", (self.get("forgotten") or []) + self.get("wm").tick())
 
 
+# The task model: the robot's skills, written once by whoever builds the robot (fixed on purpose,
+# like safety rules). The behaviour network works out the order itself.
 net = BehaviorNetwork([
     Competence("find_charger", (), {"charger_seen"}),
     Competence("go_to_charger", {"charger_seen"}, {"at_charger"}),
@@ -69,7 +71,10 @@ mind = CycleMind(["battery", "drives", "goal", "goals", "state", "behavior", "ev
 energy = Drive("energy", urgency_threshold=0.7, goal="recharge")
 social = Drive("social", priority=0.5, goal="greet someone")
 mind.add(MotivationalCodelet(mind, energy, ("battery",), lambda b: 1 - b), "motivate")
-mind.add(MotivationalCodelet(mind, social, ("battery",), lambda b: 0.6), "motivate")
+battery = ask_number("Battery level at the start (0 to 1)", example=0.15, low=0, high=1)
+social_level = ask_number("How much does the robot want company (0 to 1)?", example=0.6, low=0, high=1)
+scene = ask_list("Things the robot can see", example="charger, sofa, person")
+mind.add(MotivationalCodelet(mind, social, ("battery",), lambda b: social_level), "motivate")
 mind.add(AttentionCodelet(mind), "attend")
 mind.add(GoalCodelet(mind), "decide")
 mind.add(GoalToState(mind), "decide")
@@ -81,10 +86,10 @@ mind.add(Sleep(mind), "sleep", every=5)
 
 wm = WorkingMemory(capacity=10, decay=0.2)
 mind.write("wm", wm)
-mind.write("battery", 0.15)
+mind.write("battery", battery)
 mind.write("state", set())
-mind.write("features", {"charger": {"bright": 0.9, "size": 0.3}, "sofa": {"bright": 0.2, "size": 0.9},
-                        "person": {"bright": 0.5, "size": 0.6}})
+rng = __import__("random").Random(0)              # simulated camera features of what it sees
+mind.write("features", {s: {"bright": round(rng.random(), 2), "size": round(rng.random(), 2)} for s in scene})
 for c in range(14):
     mind.cycle()
     wm.put(f"cycle{c}", mind.read("behavior"))

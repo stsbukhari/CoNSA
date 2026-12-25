@@ -13,6 +13,8 @@ its store and is queried for paths.
 | Episodic memory | specific past events and their outcomes | existence (1) | `memory.episodic` |
 | Procedural memory | skills: ordered steps and the motor actions they perform | law (2) | `memory.procedural` |
 
+The words and objects in the snippets below are example values; every function takes your own.
+
 ## Semantic network
 
 ```python

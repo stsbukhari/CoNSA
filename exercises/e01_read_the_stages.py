@@ -5,20 +5,20 @@ Goal: find out which codelets ran in each Bloom stage of one request.
 `result["stages"]` maps every stage name ("remember", "understand", ...) to a list of
 (codelet name, note) pairs, one for each codelet that ran in that stage.
 
+The checker makes up a new request and table each time it runs, so your functions must work for
+any result record. To try your own, run this file: it asks for a request and objects.
+
 Check your work:  python exercises/check.py e01
-Then answer: why did nothing run in "analyze" in this run? (Look at docs/bloom_cycle.md.)
+Then answer: in a run where the grasp works the first time, why does nothing run in "analyze"?
+(Look at docs/bloom_cycle.md.)
 """
-from consa.robotics import ReferenceAgent, ToyWorld
+from consa.robotics import ReferenceAgent, ToyWorld, measured_table
 from consa.robotics.mini_kb import mini_kb
 
-TABLE = [dict(name="cup_1", label="cup", distance_m=0.30, grasp_width_m=0.05),
-         dict(name="book_1", label="book", distance_m=0.25, grasp_width_m=0.03)]
 
-
-def run_once():
+def run_once(request, table, robot="ur5"):
     """Run the reference agent once and return its result record (this part is done for you)."""
-    agent = ReferenceAgent(robot="ur5", net=mini_kb())
-    return agent.handle(dict(utterance="I am thirsty", time="morning", wanted="cup"), ToyWorld(TABLE))
+    return ReferenceAgent(robot=robot, net=mini_kb()).handle(request, ToyWorld(table))
 
 
 def codelets_that_ran(result, stage):
@@ -29,3 +29,12 @@ def codelets_that_ran(result, stage):
 def stages_where_nothing_ran(result):
     """The names of the stages in which no codelet ran."""
     raise NotImplementedError("TODO")
+
+
+if __name__ == "__main__":
+    from consa.support import ask_list, ask_text
+    r = run_once(dict(utterance=ask_text("Your request", example="I want to read")),
+                 measured_table(ask_list("Objects", example="book, cup, phone")))
+    for st in r["stages"]:
+        print(st, codelets_that_ran(r, st))
+    print("nothing ran in:", stages_where_nothing_ran(r))

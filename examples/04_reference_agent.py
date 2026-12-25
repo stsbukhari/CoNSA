@@ -12,9 +12,9 @@ import json
 import sys
 
 from consa.language import openai_compatible
-from consa.robotics import ReferenceAgent, ToyWorld
-from consa.robotics.mini_kb import mini_kb
-from consa.support import trace_table
+from consa.robotics import ReferenceAgent, ToyWorld, measured_table
+from consa.robotics.ask import knowledge
+from consa.support import ask_choice, ask_list, ask_text, trace_table
 
 
 def scripted_llm(prompt):
@@ -26,19 +26,24 @@ def scripted_llm(prompt):
 
 llm = openai_compatible() if "--ollama" in sys.argv else scripted_llm
 
-table = [
-    dict(name="cup_1", label="cup", distance_m=0.20, grasp_width_m=0.07, fail=["slipped"]),
-    dict(name="bottle_1", label="bottle", distance_m=0.24, grasp_width_m=0.06, mass_kg=0.48),
-    dict(name="book_1", label="book", distance_m=0.18, grasp_width_m=0.03),
-    dict(name="apple_1", label="apple", distance_m=0.21, grasp_width_m=0.07),
-]
-agent = ReferenceAgent(robot="mybuddy", net=mini_kb(), llm=llm, llm_gate=0.5)
+objects = ask_list("Objects on the table", example="cup, bottle, book, apple")
+robot = ask_choice("Robot", ["ur5", "mybuddy", "baxter"], example="ur5")
+slips = ask_choice("Which object slips on the first grasp? (the toy world has no physics, so a "
+                   "failure is scripted for the monitor to repair)", objects + ["none"], example=objects[0])
+table = measured_table(objects, seed=0)          # simulated camera measurements
+for o in table:
+    if o["label"] == slips:
+        o["fail"] = ["slipped"]
+net, about = knowledge()
+print("knowledge:", about)
+agent = ReferenceAgent(robot=robot, net=net, llm=llm, llm_gate=0.5)
 
-requests = [
-    dict(utterance="I am thirsty", time="evening", wanted="cup"),
-    dict(utterance="I am bored", time="evening", wanted="book"),     # book is too heavy for myBuddy
-    dict(utterance="I am thirsty", time="evening", wanted="cup"),    # same situation: recall
-]
+requests = []
+for i, (u, w) in enumerate((("I am thirsty", "cup"), ("I am bored", "book")), 1):
+    u = ask_text(f"Request {i}", example=u)
+    requests.append(dict(utterance=u, time="evening",
+                         wanted=ask_choice(f"What did you really want for {u!r}?", objects, example=w if w in objects else objects[0])))
+requests.append(dict(requests[0]))               # the first situation again: episodic recall
 for rq in requests:
     out = agent.handle(rq, ToyWorld(table))
     print(f"\n> {rq['utterance']} ({rq['time']})")

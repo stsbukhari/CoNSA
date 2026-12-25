@@ -180,6 +180,8 @@ class EpisodicRecallCodelet(ConsaCodelet):
     that object is on the table, follow the episode. Activation = match score;
     threshold 1.0 = exact situation match only."""
     reads, writes = ("request", "episodic", "candidates", "percepts", "decision"), ("decision", "firings")
+    # How much each part of the situation counts when comparing it with a stored episode (a setting:
+    # subclass and replace `match` to weigh them differently).
     match = staticmethod(slot_match({"utterance": 0.5, "time": 0.3, "last_given": 0.2}, casefold=["utterance"]))
 
     def __init__(self, mind, enabled: bool = True, threshold: float = 1.0):

@@ -9,16 +9,21 @@ plugs in the same way.
 """
 from __future__ import annotations
 
+import json
 import math
+import os
 import re
 
 # Function words left out before searching the knowledge. Editable configuration: add or remove
-# words for your language or task (consa.robotics.reasoner.STOPWORDS.add("kindly")).
-STOPWORDS = set("""a an the i im i'm am is are was be to of for and or me my you your it this that
-please can could would will some something want need give get bring hand over let us we on in at""".split())
+# words for your language or task in data/words.json, or at run time
+# (consa.robotics.reasoner.STOPWORDS.add("kindly")).
+_WORDS = os.path.join(os.path.dirname(__file__), "data", "words.json")
+with open(_WORDS, encoding="utf-8") as _f:
+    _w = json.load(_f)
+STOPWORDS = set(_w["stopwords"])
 # Negation is not understood by path counting ("I am not thirsty" would still point to drinks), so
 # these words are left out of the search and the agent says that it ignored them.
-NEGATIONS = set("not no never don't dont doesn't isn't aren't won't can't cannot without nothing".split())
+NEGATIONS = set(_w["negations"])
 
 
 def content_words(utterance: str) -> list[str]:

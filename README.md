@@ -114,15 +114,17 @@ pytest -q                                 # also runs every tutorial notebook
 
 ## Quick start
 
-A codelet in CoNSA is a CST codelet with named memories:
+A codelet in CoNSA is a CST codelet with named memories. Its inputs and settings live in memory,
+so the same codelets work for any values you give them:
 
 ```python
 from consa import ConsaCodelet, CycleMind
 
 class ColdDrive(ConsaCodelet):
-    reads, writes = ("temperature",), ("drive",)
+    reads, writes = ("temperature", "comfort", "span"), ("drive",)
     def proc(self):
-        self.put("drive", min(1.0, max(0.0, (21 - self.get("temperature")) / 10)))
+        t, comfort, span = self.get("temperature"), self.get("comfort"), self.get("span")
+        self.put("drive", min(1.0, max(0.0, (comfort - t) / span)))
 
 class Heat(ConsaCodelet):
     reads, writes = ("drive",), ("action",)
@@ -131,30 +133,33 @@ class Heat(ConsaCodelet):
     def proc(self):
         self.put("action", "heater on")
 
-mind = CycleMind(["temperature", "drive", "action"], stages=["feel", "act"])
+mind = CycleMind(["temperature", "comfort", "span", "drive", "action"], stages=["feel", "act"])
 mind.add(ColdDrive(mind), "feel")
-mind.add(Heat(mind, threshold=0.5), "act")
-mind.write("temperature", 14)
+mind.add(Heat(mind, threshold=float(input("Heater threshold (0-1): "))), "act")
+mind.write("comfort", float(input("Comfortable temperature: ")))
+mind.write("span", float(input("Degrees below that for full drive: ")))
+mind.write("temperature", float(input("Temperature now: ")))
 mind.cycle()
-print(mind.read("action"))                   # heater on
+print(mind.read("drive"), mind.read("action"))
 ```
 
-The reference architecture on a toy world (no simulator, no GPU):
+The reference architecture on your own request and objects (no simulator, no GPU):
 
 ```python
-from consa.robotics import ReferenceAgent, ToyWorld
-from consa.robotics.mini_kb import mini_kb
-
-table = [dict(name="cup_1", label="cup", distance_m=0.20, grasp_width_m=0.07),
-         dict(name="book_1", label="book", distance_m=0.18, grasp_width_m=0.03)]
-agent = ReferenceAgent(robot="mybuddy", net=mini_kb())
-out = agent.handle(dict(utterance="I am bored", time="evening"), ToyWorld(table))
-print(out["decided"], out["explanation"])
-# None  R1_payload: cannot_lift book_1 0.30 kg > 0.25 kg payload; R5_infeasible: ...
-
+from consa.robotics import ReferenceAgent, ToyWorld, measured_table
 from consa.robotics.agent import stage_report
+from consa.robotics.ask import knowledge
+
+objects = [o.strip() for o in input("Objects on the table: ").split(",")]
+request = input("Your request: ")
+net, about = knowledge()                     # full ConceptNet if built, otherwise the small mini_kb
+agent = ReferenceAgent(robot="mybuddy", net=net)
+out = agent.handle(dict(utterance=request), ToyWorld(measured_table(objects)))
+print(out["decided"], out["explanation"])    # the choice, and the rules that refused other objects
 print(stage_report(out))                     # what each Bloom stage did
 ```
+
+Or in one line: `python -m consa ask`.
 
 More in [`examples/`](examples):
 

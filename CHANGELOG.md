@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- No fixed answers in the exercises: e01 to e08 take every value as an argument or memory (e02's
+  hours and threshold, e03's word and object, e04's safety fraction), and `exercises/check.py` makes
+  up new requests, tables, robots, settings and words on every run (`--seed N` repeats a run) and
+  works out the expected answer from each case. Knowledge and settings moved out of the code into
+  data files: `consa/robotics/data/household.json` (`household_ontology(path)`), `mini_kb.csv`
+  (`mini_kb(path)`), `generated_requests.json` (`generate(templates=...)`), `words.json`; benchmark
+  sets in `benchmarks/everyday_requests.json`. The examples, `python -m consa demo` and the README
+  snippets take your own inputs; `python -m consa check` tests a generated request.
+
 - Tutorials take their inputs from the student: every request, object, number and setting in T01 to
   T11 is typed in (`consa.support.ask_text`, `ask_list`, `ask_number`, `ask_choice`; the example
   answer is used when there is no keyboard, or with `CONSA_EXAMPLES=1`). T01 is rewritten: three
