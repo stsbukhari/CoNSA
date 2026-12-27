@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The repository is public: install and access instructions no longer ask for a GitHub account
+  or an invitation.
+
 - No fixed answers in the exercises: e01 to e08 take every value as an argument or memory (e02's
   hours and threshold, e03's word and object, e04's safety fraction), and `exercises/check.py` makes
   up new requests, tables, robots, settings and words on every run (`--seed N` repeats a run) and

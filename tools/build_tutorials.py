@@ -31,7 +31,7 @@ Install Python 3.10 or newer from python.org (on Windows tick *Add python.exe to
 Open a terminal (Windows: *Anaconda Prompt* or *Command Prompt*) and run **one** of these:
 
 ```
-pip install "consa[tutorials] @ git+https://github.com/stsbukhari/CoNSA.git"   # if you have access to the repository
+pip install "consa[tutorials] @ git+https://github.com/stsbukhari/CoNSA.git"   # from GitHub
 pip install "CoNSA.zip[tutorials]"                                             # from the zip file your teacher gave you
 ```
 

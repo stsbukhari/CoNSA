@@ -7,13 +7,10 @@ experience with git.
 
 ## 1. Get access
 
-The repository <https://github.com/stsbukhari/CoNSA> is **private** until the CoNSA article is
-submitted. Two ways in:
-
-* **With a GitHub account:** make a free account at github.com and send your username to your
-  teacher, who adds you as a collaborator. Accept the e-mail invitation.
-* **Without an account:** use the `CoNSA.zip` your teacher shares. Everything below works the
-  same, except updating with `git pull`.
+The repository <https://github.com/stsbukhari/CoNSA> is public: anyone can read, clone and
+download it, with or without a GitHub account. A GitHub account is needed only to open issues or
+to send changes (pull requests). Without internet, use the `CoNSA.zip` your teacher shares;
+everything below works the same, except updating with `git pull`.
 
 ## 2. Get the code
 
@@ -24,11 +21,9 @@ git clone https://github.com/stsbukhari/CoNSA.git
 cd CoNSA
 ```
 
-Git asks you to sign in the first time. Use the browser window it opens, or a personal access
-token (GitHub → Settings → Developer settings → Personal access tokens), not your password.
+No sign-in is needed to clone.
 
-Without git: *Code → Download ZIP* on the repository page (needs access), or the zip from your
-teacher. Unzip it and open a terminal in the folder that contains `pyproject.toml`.
+Without git: *Code → Download ZIP* on the repository page, or the zip from your teacher. Unzip it and open a terminal in the folder that contains `pyproject.toml`.
 
 ## 3. Install
 
@@ -98,7 +93,7 @@ With the zip: download the new zip, unzip it next to the old one, and copy your 
 2. CoNSA's errors say what is wrong and usually what to do ("Did you mean ...?").
 3. Search the [glossary](glossary.md) and the tutorial for that topic.
 4. Ask your teacher, with the full error text, the command, and the output of `python -m consa check`.
-   With access, open an *Issue* on GitHub.
+   With a GitHub account, open an *Issue* on GitHub.
 
 ## 8. Cite it
 

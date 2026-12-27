@@ -101,7 +101,7 @@ pip install -e ".[tutorials]"
 
 **On Windows**, run these in *Anaconda Prompt* or *Command Prompt*. If `pip` is not found, use
 `py -m pip install ...`. The `[tutorials]` extra adds Jupyter for the notebooks. The repository is
-private for now, so the `git+https` lines need a GitHub account with access; the zip needs none.
+public, so the `git+https` lines need no GitHub account; the zip works offline.
 
 From a clone:
 
