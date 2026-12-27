@@ -1,6 +1,6 @@
 """Production rules as Ideas, with forward chaining to a fixed point.
 
-Working memory is a set of fact tuples, e.g. ``("decided", "cup_1")``. A rule
+Working memory is a set of fact tuples, e.g. ``("decided", "<object name>")``. A rule
 is an Action Idea of scope 2 (a law) whose value is a :class:`Rule`: given the
 working memory and any context (frames, a robot frame, ...), it returns new
 facts. :func:`forward_chain` fires every rule until nothing new appears and
@@ -12,7 +12,9 @@ conclusion is the chain of rule firings.
         return {("cannot_lift", f[1]) for f in ctx["facts"]
                 if f[0] == "decided" and ctx["frames"][f[1]].slot("mass_kg") > ctx["payload"]}
 
-    facts, firings = forward_chain({("decided", "book")}, [r1], frames=frames, payload=0.25)
+    robot = robot_frame(household_ontology(), "mybuddy")
+    facts, firings = forward_chain({("decided", name)}, [r1], frames=frames,
+                                   payload=robot.slot("payload_kg"))   # the limit comes from the robot
 """
 from __future__ import annotations
 

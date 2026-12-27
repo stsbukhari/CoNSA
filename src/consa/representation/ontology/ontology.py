@@ -6,10 +6,10 @@ is a scope-1 Idea with ``is_a`` to its class; its own slots override the
 defaults, which are inherited through :meth:`Idea.slot` as in Minsky frames.
 
     onto = Ontology()
-    container = onto.cls("container", affordance="drinkable", fragile=True)
-    onto.cls("bottle", container, fragile=False)
-    b = onto.frame("bottle", "bottle_1", mass_kg=0.48)
-    b.slot("fragile"), b.slot("affordance")      # False, 'drinkable'
+    parent = onto.cls(parent_name, **default_slots)       # e.g. read from data/household.json
+    onto.cls(child_name, parent, **own_slots)
+    f = onto.frame(child_name, f"{child_name}_1", mass_kg=measured_mass)
+    f.slot(name)       # its own value if it has one, otherwise inherited from child_name, then parent
 """
 from __future__ import annotations
 

@@ -40,15 +40,17 @@ def check() -> int:
     from consa import ConsaCodelet, CycleMind
 
     class Hello(ConsaCodelet):
-        writes = ("greeting",)
+        reads, writes = ("token",), ("greeting",)
 
-        def proc(self):
-            self.put("greeting", "hello")
+        def proc(self):                                   # copies a random token from one memory to another
+            self.put("greeting", self.get("token"))
 
-    m = CycleMind(["greeting"], stages=["s"])
+    token = f"{random.getrandbits(32):08x}"
+    m = CycleMind(["token", "greeting"], stages=["s"])
+    m.write("token", token)
     m.add(Hello(m), "s")
     m.cycle()
-    assert m.read("greeting") == "hello"
+    assert m.read("greeting") == token
     _ok("a codelet ran in a cognitive cycle")
     from consa.robotics import ReferenceAgent, ToyWorld
     from consa.robotics.dataset import generate

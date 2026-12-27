@@ -11,9 +11,13 @@ class AskCodelet(ConsaCodelet):
     """Ask a question instead of acting when the reasoner is very unsure."""
     reads, writes = ("ranking", "candidates"), ("decision",)
 
+    def __init__(self, mind, ask_below, **kw):         # the margin under which to ask: a setting you choose
+        super().__init__(mind, **kw)
+        self.ask_below = ask_below
+
     def calculate_activation(self):
         r = self.get("ranking")
-        self.activation = 1.0 if r is not None and r["margin"] < 0.05 else 0.0
+        self.activation = 1.0 if r is not None and r["margin"] < self.ask_below else 0.0
 
     def proc(self):
         self.put("decision", dict(index=len(self.get("candidates")), by="ask"))
@@ -28,10 +32,16 @@ class with up to three methods, and its activation decides when it runs.
 from consa.robotics import ReferenceAgent
 
 class MyAgent(ReferenceAgent):
+    def __init__(self, ask_below, **kw):
+        self.ask_below = ask_below
+        super().__init__(**kw)
+
     def build(self):
         m = super().build()
-        m.add(AskCodelet(m, threshold=0.5), "understand")
+        m.add(AskCodelet(m, self.ask_below, threshold=0.5), "understand")   # activation is 0 or 1
         return m
+
+agent = MyAgent(ask_below=float(input("Ask when the top two scores are closer than: ")))
 ```
 
 ## 3. Or build a mind from scratch

@@ -22,27 +22,28 @@ DATA = os.path.join(os.path.dirname(__file__), "data", "generated_requests.json"
 
 
 def load_templates(path: str | None = None) -> tuple[dict, list]:
-    """(templates, times) from a JSON file; the shipped data/generated_requests.json by default.
+    """(templates, times, first_choice_time) from a JSON file; the shipped data/generated_requests.json by default.
     templates maps a need phrase to the labels that satisfy it. The simulated person prefers the
-    first in the evening and the second at other times; when there are two or more, both are put on
+    first at first_choice_time and the second at other times; when there are two or more, both are put on
     the table, so the time of day matters and knowledge alone cannot always pick the right one."""
     with open(path or DATA, encoding="utf-8") as f:
         d = json.load(f)
-    return d["templates"], d["times"]
+    return d["templates"], d["times"], d.get("first_choice_time", d["times"][-1])
 
 
-TEMPLATES, TIMES = load_templates()
+TEMPLATES, TIMES, FIRST_CHOICE_TIME = load_templates()
 
 FEATURES = ["evidence_sum", "n_paths", "evidence_max", "mass_kg", "grasp_width_m", "distance_m",
             "fragility", "friction", "liftable", "reachable"]
 
 
 def generate(n: int, seed: int = 0, n_objects: int = 4, templates: dict | None = None,
-             times: list | None = None) -> list[tuple[dict, list[dict]]]:
+             times: list | None = None, first_choice_time: str | None = None) -> list[tuple[dict, list[dict]]]:
     """n (request, table) pairs; request has utterance, time and wanted (a label).
     templates and times default to data/generated_requests.json; the labels must be household
     objects (data/household.json)."""
     TEMPLATES, TIMES = (templates or globals()["TEMPLATES"]), (times or globals()["TIMES"])
+    first = first_choice_time or FIRST_CHOICE_TIME
     rng = random.Random(seed)
     labels = list(OBJECTS)
     out = []
@@ -50,7 +51,7 @@ def generate(n: int, seed: int = 0, n_objects: int = 4, templates: dict | None =
         utt = rng.choice(list(TEMPLATES))
         time = rng.choice(TIMES)
         options = TEMPLATES[utt]
-        wanted = options[0] if time == "evening" or len(options) == 1 else options[min(1, len(options) - 1)]
+        wanted = options[0] if time == first or len(options) == 1 else options[min(1, len(options) - 1)]
         rivals = [l for l in options if l != wanted][:1]          # another object that also fits the need
         others = rng.sample([l for l in labels if l not in options], n_objects - 1 - len(rivals))
         table_labels = others + rivals + [wanted]

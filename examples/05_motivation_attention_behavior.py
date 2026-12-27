@@ -15,7 +15,11 @@ from consa.memory import WorkingMemory
 from consa.motivational import AppraisalCodelet, Drive, GoalCodelet, MoodCodelet, MotivationalCodelet
 from consa.support import ask_choice, ask_list, ask_number, to_mermaid
 
-GOAL_STATE = {"recharge": "charged", "greet someone": "greeted"}
+GOAL_STATE = {"recharge": "charged", "greet someone": "greeted"}   # goal -> the task model's goal proposition
+
+# Settings of this robot's personality and memory. They are choices, not facts: change them and rerun.
+SETTINGS = dict(energy_urgent_at=0.7, social_priority=0.5, mood_rate=0.5, mood_gain=0.5,
+                wm_capacity=10, wm_decay=0.2, sleep_every=5)
 
 
 class GoalToState(ConsaCodelet):
@@ -69,8 +73,8 @@ mind = CycleMind(["battery", "drives", "goal", "goals", "state", "behavior", "ev
                   "features", "desired", "salience", "focus", "wm", "forgotten"],
                  stages=["motivate", "attend", "decide", "act", "feel"])
 # The drives' goals must name goals of the task model below (GOAL_STATE), so you choose between them.
-energy = Drive("energy", urgency_threshold=0.7, goal=ask_choice("Goal when the battery is low", list(GOAL_STATE), example="recharge"))
-social = Drive("social", priority=0.5, goal=ask_choice("Goal when it wants company", list(GOAL_STATE), example="greet someone"))
+energy = Drive("energy", urgency_threshold=SETTINGS["energy_urgent_at"], goal=ask_choice("Goal when the battery is low", list(GOAL_STATE), example="recharge"))
+social = Drive("social", priority=SETTINGS["social_priority"], goal=ask_choice("Goal when it wants company", list(GOAL_STATE), example="greet someone"))
 mind.add(MotivationalCodelet(mind, energy, ("battery",), lambda b: 1 - b), "motivate")
 battery = ask_number("Battery level at the start (0 to 1)", example=0.15, low=0, high=1)
 social_level = ask_number("How much does the robot want company (0 to 1)?", example=0.6, low=0, high=1)
@@ -82,10 +86,10 @@ mind.add(GoalToState(mind), "decide")
 mind.add(BehaviorNetworkCodelet(mind, net), "decide")
 mind.add(World(mind, net), "act")
 mind.add(AppraisalCodelet(mind), "feel")
-mind.add(MoodCodelet(mind, rate=0.5, gain=0.5), "feel")
-mind.add(Sleep(mind), "sleep", every=5)
+mind.add(MoodCodelet(mind, rate=SETTINGS["mood_rate"], gain=SETTINGS["mood_gain"]), "feel")
+mind.add(Sleep(mind), "sleep", every=SETTINGS["sleep_every"])
 
-wm = WorkingMemory(capacity=10, decay=0.2)
+wm = WorkingMemory(capacity=SETTINGS["wm_capacity"], decay=SETTINGS["wm_decay"])
 mind.write("wm", wm)
 mind.write("battery", battery)
 mind.write("state", set())

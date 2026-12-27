@@ -513,7 +513,8 @@ batteries = ask_numbers("Battery levels to try (0 to 1)", example="0.9, 0.5, 0.2
 
 mind = CycleMind(["battery", "drives", "goal"], stages=["motivate", "decide"])
 energy = Drive("energy", urgency_threshold=urgent_at, goal=ask_text("Goal when the battery is low", example="recharge"))
-social = Drive("social", priority=0.5, goal=ask_text("Goal when it wants company", example="greet someone"))
+social = Drive("social", priority=ask_number("Priority of company against energy (0 to 1)", example=0.5, low=0, high=1),
+               goal=ask_text("Goal when it wants company", example="greet someone"))
 mind.add(MotivationalCodelet(mind, energy, ("battery",), lambda b: 1 - b), "motivate")
 mind.add(MotivationalCodelet(mind, social, ("battery",), lambda b: social_level), "motivate")
 mind.add(GoalCodelet(mind), "decide")
@@ -659,9 +660,10 @@ from consa.learning import QLearning
 length = int(ask_number("Corridor length (cells)", example=5, low=2, high=20))
 alpha = ask_number("Learning rate alpha (0 to 1)", example=0.5, low=0.01, high=1)
 epsilon = ask_number("Exploration epsilon (0 to 1)", example=0.2, low=0, high=1)
+gamma = ask_number("Discount gamma: how much future reward counts (0 to 1)", example=0.9, low=0, high=1)
 episodes = int(ask_number("Episodes", example=200, low=1))
 goal = length - 1
-q = QLearning(["left", "right"], alpha=alpha, gamma=0.9, epsilon=epsilon, seed=0)
+q = QLearning(["left", "right"], alpha=alpha, gamma=gamma, epsilon=epsilon, seed=0)   # the corridor's two moves
 for episode in range(episodes):
     s = 0
     for _ in range(1000):

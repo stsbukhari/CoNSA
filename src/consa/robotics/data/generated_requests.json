@@ -1,5 +1,5 @@
 {
- "_about": "Templates for consa.robotics.dataset.generate: a need phrase and the objects that satisfy it. The simulated person prefers the first object in the evening and the second at other times. Requests generated from these follow these templates, so they test mechanisms, not language. Pass your own with generate(n, templates=...).",
+ "_about": "Templates for consa.robotics.dataset.generate: a need phrase and the objects that satisfy it. The simulated person prefers the first object at first_choice_time and the second at other times. Requests generated from these follow these templates, so they test mechanisms, not language. Pass your own with generate(n, templates=...).",
  "templates": {
   "I am thirsty": [
    "cup",
@@ -45,5 +45,6 @@
   "morning",
   "afternoon",
   "evening"
- ]
+ ],
+ "first_choice_time": "evening"
 }

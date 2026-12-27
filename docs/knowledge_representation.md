@@ -19,8 +19,11 @@ The words and objects in the snippets below are example values; every function t
 
 ```python
 from consa.representation.semantic import InMemorySemanticNetwork
-net = InMemorySemanticNetwork([("thirsty", "CausesDesire", "drink", 2.0), ("drink", "UsedFor", "cup", 1.5)])
-net.paths("thirsty", "cup")   # [[('thirsty','CausesDesire','drink',2.0), ('drink','UsedFor','cup',1.5)]]
+# facts as (head, relation, tail, weight), e.g. read from a CSV file or typed in
+facts = [tuple(x.strip() for x in line.split(",")) for line in input("Facts 'a,Rel,b,w; ...': ").split(";")]
+net = InMemorySemanticNetwork([(a, r, b, float(w)) for a, r, b, w in facts])
+word, obj = input("From word: "), input("To object: ")
+net.paths(word, obj)          # every path of one or two edges between them, as edge tuples
 ```
 
 Backends share `has`, `neighbours`, `degree` and `paths` (direct and two-hop, specific intermediate
@@ -32,20 +35,20 @@ prints the `CREATE INDEX` statement.
 
 ```python
 g = ConceptualGraph()
-req, user = g.concept("Request", "I am thirsty"), g.concept("Person", "user")
-g.relate(req, "agnt", user)
-g.linear_form()   # [Request: "I am thirsty"] -> (agnt) -> [Person: user]
+req, user = g.concept("Request", input("Request: ")), g.concept("Person", "user")
+g.relate(req, "agnt", user)   # "agnt": Sowa's relation for who does it
+g.linear_form()   # [Request: "<your request>"] -> (agnt) -> [Person: user]
 g.triples()       # for graph embeddings
 ```
 
 ## Frame ontology
 
 ```python
-onto = Ontology()
-onto.cls("container", affordance="drinkable", fragile=True)
-onto.cls("bottle", "container", fragile=False)
-b = onto.frame("bottle", "bottle_1", mass_kg=0.48)
-b.slot("fragile"), b.slot("affordance")   # False, 'drinkable'
+from consa.robotics import household_ontology
+onto = household_ontology()               # classes and default slots from data/household.json
+label = input("An object class, e.g. one of: " + ", ".join(sorted(onto.classes)[:8]) + " ...: ")
+f = onto.frame(label, f"{label}_1", mass_kg=float(input("Its mass in kg: ")))
+f.slot("mass_kg"), f.slot("fragile"), f.slot("affordance")   # your value, then values inherited from its classes
 ```
 
 ## Production rules
