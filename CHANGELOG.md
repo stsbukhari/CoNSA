@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- README quick start: a tiny mind that picks one of your objects from CoNSA's knowledge, replacing the
+  thermostat; the actions in example 01 and tutorials T2 and T7 are the ones you type, read from memory.
+
 - The repository is public: install and access instructions no longer ask for a GitHub account
   or an invitation.
 

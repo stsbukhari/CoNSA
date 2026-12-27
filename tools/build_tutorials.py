@@ -158,11 +158,12 @@ nb("T02_cognitive_cycle.ipynb", [
 - After each stage, the codelet with the highest activation wins the **spotlight** and its output is broadcast into the `workspace` memory. A broadcast matters only for codelets that read `workspace`.
 
 The numbers below are yours: you decide how fast hunger grows and when the robot should act."""),
-(C, """from consa.support import ask_number, ask_numbers
+(C, """from consa.support import ask_number, ask_numbers, ask_text
 
 full_after = ask_number("After how many hours without food is someone completely hungry?", example=6, low=0.5)
 threshold = ask_number("From what hunger level (0 to 1) should the robot offer food?", example=0.5, low=0, high=1)
-hours_list = ask_numbers("Hours since the last meal to try", example="1, 3, 5")"""),
+hours_list = ask_numbers("Hours since the last meal to try", example="1, 3, 5")
+hungry_action = ask_text("What should the robot do when someone is hungry?", example="offer food")"""),
 (C, """from consa import ConsaCodelet, CycleMind
 from consa.support import trace_table
 
@@ -172,13 +173,14 @@ class Hunger(ConsaCodelet):
         self.put("hunger", min(1.0, self.get("hours_since_meal") / full_after))
 
 class OfferFood(ConsaCodelet):
-    reads, writes = ("hunger",), ("action",)
+    reads, writes = ("hunger", "hungry_action"), ("action",)
     def calculate_activation(self):          # how relevant am I now?
         self.activation = self.get("hunger", 0.0)
     def proc(self):
-        self.put("action", "offer food")
+        self.put("action", self.get("hungry_action"))     # the action you named
 
-mind = CycleMind(["hours_since_meal", "hunger", "action"], stages=["sense", "act"])
+mind = CycleMind(["hours_since_meal", "hunger", "hungry_action", "action"], stages=["sense", "act"])
+mind.write("hungry_action", hungry_action)
 mind.add(Hunger(mind), "sense")
 mind.add(OfferFood(mind, threshold=threshold), "act")    # runs only when hunger >= your threshold
 
@@ -192,7 +194,8 @@ print(trace_table(mind))"""),
 (M, """## Repeatability
 CST runs every codelet on its own thread, so the order changes from run to run. CoNSA's `CycleMind` runs stages in order, so two runs give the same trace."""),
 (C, """def run():
-    m = CycleMind(["hours_since_meal", "hunger", "action"], stages=["sense", "act"])
+    m = CycleMind(["hours_since_meal", "hunger", "hungry_action", "action"], stages=["sense", "act"])
+    m.write("hungry_action", hungry_action)
     m.add(Hunger(m), "sense"); m.add(OfferFood(m, threshold=threshold), "act")
     for h in hours_list:
         m.write("hours_since_meal", h); m.cycle()
@@ -202,26 +205,30 @@ print("identical runs:", run() == run())"""),
 `mind.workspace()` lists the winner of each stage. A codelet that reads `workspace` can react to whatever won, for example stop everything when an alarm wins. You decide what the smoke sensor reports in each cycle."""),
 (C, """from consa.support import ask_list
 readings = ask_list("Smoke sensor readings, one per cycle (yes or no)", example="no, yes, no")
+alarm_reaction = ask_text("What should everyone do when the alarm wins the workspace?", example="stop and warn everyone")
+normal = ask_text("And otherwise?", example="carry on")
 
 class Alarm(ConsaCodelet):
     reads, writes = ("smoke",), ("alarm",)
     def calculate_activation(self):
         self.activation = 0.95 if self.get("smoke") else 0.0
     def proc(self):
-        self.put("alarm", "fire!")
+        self.put("alarm", True)
 
 class Listener(ConsaCodelet):
-    reads, writes = ("workspace",), ("reaction",)
+    reads, writes = ("workspace", "alarm_reaction", "normal"), ("reaction",)
     def proc(self):
         ws = self.get("workspace", [])
-        self.put("reaction", "stop and warn everyone" if ws and ws[-1]["codelet"] == "Alarm" else "carry on")
+        alarm_won = bool(ws) and ws[-1]["codelet"] == Alarm.__name__     # which codelet won the last stage
+        self.put("reaction", self.get("alarm_reaction") if alarm_won else self.get("normal"))
 
-m = CycleMind(["smoke", "alarm", "reaction"], stages=["sense", "react"])
+m = CycleMind(["smoke", "alarm", "alarm_reaction", "normal", "reaction"], stages=["sense", "react"])
+m.write("alarm_reaction", alarm_reaction); m.write("normal", normal)
 m.add(Alarm(m), "sense"); m.add(Listener(m), "react")
 for r in readings:
     m.write("smoke", r.startswith("y")); m.cycle()
     print(f"smoke {r:3} -> {m.read('reaction')}")"""),
-(M, """The words *offer food*, *fire!* and *stop and warn everyone* are the names of actions in this example, not knowledge: a real robot would map them to its skills.
+(M, """The actions are the ones you typed, read from memory; a real robot would map each to one of its skills.
 
 ## Stages that run less often
 `mind.add(codelet, "sleep", every=5)` runs a stage only every fifth cycle, e.g. for consolidating memories (like a robot's "sleep").
@@ -496,7 +503,7 @@ nb("T07_motivation_attention_behavior.ipynb", [
 **Goal:** give an agent **needs** (drives), a way to choose what to look at (**attention**) and a way to choose actions towards a goal (a **behaviour network**, Maes 1989). These follow CST's motivational, attention and behaviour packages."""),
 (M, """## Drives
 A drive grows with a need. Here energy need is `1 - battery`. The social drive has a constant level you choose. The urgency threshold and priority are **settings** of the robot's personality."""),
-(C, """from consa.support import ask_number, ask_numbers
+(C, """from consa.support import ask_number, ask_numbers, ask_text
 from consa import CycleMind
 from consa.motivational import Drive, MotivationalCodelet, GoalCodelet
 
@@ -505,8 +512,8 @@ social_level = ask_number("How much does the robot want company (0 to 1)?", exam
 batteries = ask_numbers("Battery levels to try (0 to 1)", example="0.9, 0.5, 0.2")
 
 mind = CycleMind(["battery", "drives", "goal"], stages=["motivate", "decide"])
-energy = Drive("energy", urgency_threshold=urgent_at, goal="recharge")
-social = Drive("social", priority=0.5, goal="greet someone")
+energy = Drive("energy", urgency_threshold=urgent_at, goal=ask_text("Goal when the battery is low", example="recharge"))
+social = Drive("social", priority=0.5, goal=ask_text("Goal when it wants company", example="greet someone"))
 mind.add(MotivationalCodelet(mind, energy, ("battery",), lambda b: 1 - b), "motivate")
 mind.add(MotivationalCodelet(mind, social, ("battery",), lambda b: social_level), "motivate")
 mind.add(GoalCodelet(mind), "decide")

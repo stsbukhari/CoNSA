@@ -114,34 +114,41 @@ pytest -q                                 # also runs every tutorial notebook
 
 ## Quick start
 
-A codelet in CoNSA is a CST codelet with named memories. Its inputs and settings live in memory,
-so the same codelets work for any values you give them:
+A codelet in CoNSA is a CST codelet with named memories. Codelets never call each other: they
+read and write memories. This tiny mind listens to your request, looks up what CoNSA knows, and
+picks one of your objects. No word, object or answer is written in the code; they come from what
+you type and from the knowledge network:
 
 ```python
 from consa import ConsaCodelet, CycleMind
+from consa.robotics.ask import knowledge
+from consa.robotics.reasoner import content_words
 
-class ColdDrive(ConsaCodelet):
-    reads, writes = ("temperature", "comfort", "span"), ("drive",)
+net, about = knowledge()                     # full ConceptNet if built, otherwise the small mini_kb
+
+class Listen(ConsaCodelet):                  # keeps the words that carry meaning
+    reads, writes = ("request",), ("words",)
     def proc(self):
-        t, comfort, span = self.get("temperature"), self.get("comfort"), self.get("span")
-        self.put("drive", min(1.0, max(0.0, (comfort - t) / span)))
+        self.put("words", content_words(self.get("request")))
 
-class Heat(ConsaCodelet):
-    reads, writes = ("drive",), ("action",)
-    def calculate_activation(self):          # CST contract: runs only if activation >= threshold
-        self.activation = self.get("drive", 0.0)
+class Choose(ConsaCodelet):                  # the object with the strongest knowledge paths
+    reads, writes = ("words", "objects"), ("choice",)
     def proc(self):
-        self.put("action", "heater on")
+        score = {o: sum(len(net.paths(w, o)) for w in self.get("words")) for o in self.get("objects")}
+        best = max(score, key=score.get)
+        self.put("choice", best if score[best] > 0 else None)
 
-mind = CycleMind(["temperature", "comfort", "span", "drive", "action"], stages=["feel", "act"])
-mind.add(ColdDrive(mind), "feel")
-mind.add(Heat(mind, threshold=float(input("Heater threshold (0-1): "))), "act")
-mind.write("comfort", float(input("Comfortable temperature: ")))
-mind.write("span", float(input("Degrees below that for full drive: ")))
-mind.write("temperature", float(input("Temperature now: ")))
+mind = CycleMind(["request", "objects", "words", "choice"], stages=["listen", "decide"])
+mind.add(Listen(mind), "listen")
+mind.add(Choose(mind), "decide")
+mind.write("request", input("Your request: "))
+mind.write("objects", [o.strip() for o in input("Objects on the table: ").split(",")])
 mind.cycle()
-print(mind.read("drive"), mind.read("action"))
+print(about, "->", mind.read("words"), "->", mind.read("choice"))
 ```
+
+The memory names (`request`, `objects`, ...) are fixed because they are how the codelets find each
+other, like variable names. Tutorial T1 builds this mind step by step.
 
 The reference architecture on your own request and objects (no simulator, no GPU):
 

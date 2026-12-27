@@ -13,7 +13,7 @@ from consa.attention import AttentionCodelet
 from consa.behavior import BehaviorNetwork, BehaviorNetworkCodelet, Competence
 from consa.memory import WorkingMemory
 from consa.motivational import AppraisalCodelet, Drive, GoalCodelet, MoodCodelet, MotivationalCodelet
-from consa.support import ask_list, ask_number, to_mermaid
+from consa.support import ask_choice, ask_list, ask_number, to_mermaid
 
 GOAL_STATE = {"recharge": "charged", "greet someone": "greeted"}
 
@@ -68,8 +68,9 @@ net = BehaviorNetwork([
 mind = CycleMind(["battery", "drives", "goal", "goals", "state", "behavior", "event", "emotion", "mood",
                   "features", "desired", "salience", "focus", "wm", "forgotten"],
                  stages=["motivate", "attend", "decide", "act", "feel"])
-energy = Drive("energy", urgency_threshold=0.7, goal="recharge")
-social = Drive("social", priority=0.5, goal="greet someone")
+# The drives' goals must name goals of the task model below (GOAL_STATE), so you choose between them.
+energy = Drive("energy", urgency_threshold=0.7, goal=ask_choice("Goal when the battery is low", list(GOAL_STATE), example="recharge"))
+social = Drive("social", priority=0.5, goal=ask_choice("Goal when it wants company", list(GOAL_STATE), example="greet someone"))
 mind.add(MotivationalCodelet(mind, energy, ("battery",), lambda b: 1 - b), "motivate")
 battery = ask_number("Battery level at the start (0 to 1)", example=0.15, low=0, high=1)
 social_level = ask_number("How much does the robot want company (0 to 1)?", example=0.6, low=0, high=1)
