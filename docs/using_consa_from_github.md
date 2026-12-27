@@ -97,6 +97,5 @@ With the zip: download the new zip, unzip it next to the old one, and copy your 
 
 ## 8. Cite it
 
-If you publish with CoNSA, cite it with `CITATION.cff` (GitHub's *Cite this repository* button). Also cite CST
-(Paraense et al., 2016) and, for the Bloom cycle, Bukhari and Qazi (2021). Report your CoNSA
-version (`python -m consa version`).
+If you publish with CoNSA, cite it with `CITATION.cff` (GitHub's *Cite this repository* button), and
+report your CoNSA version (`python -m consa version`).

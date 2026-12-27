@@ -245,7 +245,7 @@ See [`docs/cst_mapping.md`](docs/cst_mapping.md) for the details.
 
 ## Citing
 
-See [`CITATION.cff`](CITATION.cff). Please also cite CST (Paraense et al., 2016) and CST-Python.
+If you use CoNSA, please cite it as given in [`CITATION.cff`](CITATION.cff) (GitHub's *Cite this repository* button).
 
 ## License
 

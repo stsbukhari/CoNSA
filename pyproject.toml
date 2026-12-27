@@ -9,7 +9,7 @@ description = "CoNSA (Context-aware Neuro-Symbolic Architecture): a Python toolk
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "LGPL-3.0-or-later" }
-authors = [{ name = "CoNSA authors", email = "tanweer.shah@ucp.edu.pk" }]
+authors = [{ name = "Syed Tanweer Shah Bukhari", email = "tanweer.shah@ucp.edu.pk" }]
 keywords = ["cognitive architecture", "codelets", "global workspace", "knowledge representation",
             "conceptual graphs", "neuro-symbolic", "cognitive robotics", "CST"]
 classifiers = [
