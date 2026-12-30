@@ -14,3 +14,4 @@ data/
 results/
 adapters/
 !src/consa/robotics/data/
+!course/code/data/

@@ -1,0 +1,8 @@
+medicine,,form,tablet
+medicine,,prescription,not required
+antibiotic,medicine,prescription,required
+painkiller,medicine,form,tablet
+syrup,medicine,form,liquid
+cough_syrup,syrup,prescription,not required
+insulin,medicine,form,injection
+insulin,medicine,prescription,required

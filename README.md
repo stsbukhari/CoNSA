@@ -87,7 +87,7 @@ You need only Python 3.10+ on Windows, macOS or Linux. No database, GPU or robot
 Python 3.10 or newer.
 
 ```bash
-pip install git+https://github.com/stsbukhari/CoNSA.git          # core (depends only on cst_python)
+pip install git+https://github.com/stsbukhari/CoNSA.git          # core (cst_python and numpy)
 pip install "consa[neo4j] @ git+https://github.com/stsbukhari/CoNSA.git"   # + Neo4j backend
 pip install "consa[llm] @ git+https://github.com/stsbukhari/CoNSA.git"     # + tiny LLM (torch, transformers, peft)
 ```

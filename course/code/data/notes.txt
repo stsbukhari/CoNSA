@@ -1,0 +1,5 @@
+The library opens at 8 am on weekdays.
+Books can be borrowed for two weeks.
+Late returns cost 20 rupees per day.
+The reading room is closed on Sundays.
+Students need their university card to borrow books.
