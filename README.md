@@ -77,6 +77,7 @@ You need only Python 3.10+ on Windows, macOS or Linux. No database, GPU or robot
    Try your own words and objects: `python -m consa ask`. For words beyond the examples, build the
    full English ConceptNet once with `python -m consa conceptnet` (CC BY-SA 4.0, made on your computer).
 4. Watch the [class demo](demo/README.md), and see [how information flows](docs/information_flow.md) through one request.
+   Lecture slides for a 14-week Computational Intelligence course built on CoNSA are in [`course/`](course/README.md).
 5. Look words up in the [glossary](docs/glossary.md). To run your own study, follow the
    [experiment guide](docs/experiment_guide.md) and start from
    [`templates/experiment_template.py`](templates/experiment_template.py).
@@ -205,7 +206,7 @@ src/consa/
 ├── robotics/               Reference architecture: codelets, ReferenceAgent, household ontology,
 │                           feasibility and repair rules, ToyWorld, SemanticReasoner
 └── support/                Trace and timing tables, Mermaid / Graphviz diagrams
-examples/  tutorials/  templates/  demo/  tests/  docs/  benchmarks/  tools/
+examples/  tutorials/  course/  templates/  demo/  tests/  docs/  benchmarks/  tools/
 ```
 
 | CST (Java) | CoNSA (Python) |
