@@ -71,7 +71,8 @@ class Route(ConsaCodelet):                 # Apply
     def proc(self):
         tour, km, D = aco(self.get("stops"))
         self.put("route", tour); self.put("km", round(km, 2))
-        self.put("baseline_km", round(length(nearest_neighbour(D), D), 2))
+        nn = length(nearest_neighbour(D), D)
+        self.put("baseline_km", round(nn, 2))
 
 
 m = bloom_mind(["file", "names", "stops", "route", "km", "baseline_km"])

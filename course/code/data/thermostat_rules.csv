@@ -1,0 +1,10 @@
+error,outside,power
+cold,freezing,0.9
+cold,cool,0.9
+cold,mild,0.5
+ok,freezing,0.5
+ok,cool,0.5
+ok,mild,0.1
+warm,freezing,0.1
+warm,cool,0.1
+warm,mild,0.1

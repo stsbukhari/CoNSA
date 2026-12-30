@@ -1,9 +1,21 @@
 # Course code: run it yourself
 
 One script per week of the Computational Intelligence course. Each one builds a small CoNSA
-mind (codelets, memories and the Bloom cycle) for a problem from outside robotics, the same
-mind that is shown on that week's "Beyond robotics" slides. The robot examples are in the
-[tutorials](../../tutorials).
+mind (codelets, memories and the Bloom cycle) for a problem from another field, the same mind
+that is shown on that week's "Other fields" slides.
+
+The lectures follow a few intelligent agents through the weeks. Their made-up worlds are in
+`agentworlds.py` (data in `data/`), and two of them run as complete CoNSA agents:
+
+| Weeks | Agent | Script or module |
+|---|---|---|
+| 2, 3, 5 | a shop's support agent: product knowledge, ontology, refund rules | `agentworlds.py` (`shop_knowledge`, `shop_ontology`, `refund_rules`) |
+| 4, 11 | an email-triage assistant, trained by federated averaging in week 11 | `mail_agent.py` |
+| 6 to 10 | a smart-thermostat agent: fuzzy rules tuned by GA, CMA-ES, NSGA-II and PSO | `thermostat_agent.py` |
+| 10 | a delivery agent that plans its route with ant colony optimisation | `w10_delivery_aco.py` |
+
+Robots are one kind of agent too: the toolkit's reference robot is in the
+[tutorials](../../tutorials) and `examples/04_reference_agent.py`.
 
 ## Set up once
 

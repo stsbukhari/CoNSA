@@ -1,0 +1,16 @@
+kind,importance,links_mean,deadline_rate
+manager,0.90,0.5,0.55
+client,0.85,1.0,0.50
+colleague,0.70,1.0,0.40
+supervisor,0.85,0.5,0.45
+family,0.65,0.3,0.15
+friend,0.45,0.8,0.10
+bank,0.60,1.5,0.30
+university,0.60,2.0,0.35
+landlord,0.65,0.5,0.35
+doctor,0.70,0.5,0.30
+delivery,0.35,2.0,0.20
+travel,0.40,3.0,0.25
+shop,0.20,4.0,0.10
+newsletter,0.10,6.0,0.05
+social,0.15,4.0,0.05
