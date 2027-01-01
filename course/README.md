@@ -6,9 +6,10 @@ Instructor: Dr. Syed Tanweer Shah Bukhari.
 
 The labs use the CoNSA toolkit: https://github.com/stsbukhari/CoNSA
 
-Each file is a PowerPoint deck with speaker notes. Each slide is a picture of the original deck, so the
-text cannot be edited in PowerPoint. Worked examples on the board appear step by step, one click per step,
-and the animation of each week is a short video that starts by itself and loops.
+Each file is an editable PowerPoint deck with speaker notes: text, tables, boxes and charts are
+PowerPoint shapes. Worked examples on the board appear step by step, one click per step, and the
+animation of each week is a short video that starts by itself and loops. The decks use Segoe UI and
+Consolas, which come with Windows.
 
 Each week is one 3-hour session, and all three hours are lecture and class activities. The third slide of
 each deck gives the time plan: opening and recap, two theory parts with a short pair exercise each, a
@@ -30,21 +31,21 @@ are made up, and the slides and scripts say so.
 
 | Week | Topic | PowerPoint slides |
 |---|---|---|
-| 1 | [Introduction, CoNSA and the Bloom cycle](slides/CI_Week01_Introduction_CoNSA_and_the_Bloom_cycle.pptx) | 56 |
-| 2 | [Knowledge representation I](slides/CI_Week02_Knowledge_representation_I.pptx) | 50 |
-| 3 | [Knowledge representation II](slides/CI_Week03_Knowledge_representation_II.pptx) | 58 |
-| 4 | [Neural networks](slides/CI_Week04_Neural_networks.pptx) | 46 |
-| 5 | [Graph neural networks](slides/CI_Week05_Graph_neural_networks.pptx) | 50 |
-| 6 | [Fuzzy sets](slides/CI_Week06_Fuzzy_sets.pptx) | 44 |
-| 7 | [Fuzzy inference and ANFIS](slides/CI_Week07_Fuzzy_inference_and_ANFIS.pptx) | 49 |
+| 1 | [Introduction, CoNSA and the Bloom cycle](slides/CI_Week01_Introduction_CoNSA_and_the_Bloom_cycle.pptx) | 42 |
+| 2 | [Knowledge representation I](slides/CI_Week02_Knowledge_representation_I.pptx) | 38 |
+| 3 | [Knowledge representation II](slides/CI_Week03_Knowledge_representation_II.pptx) | 39 |
+| 4 | [Neural networks](slides/CI_Week04_Neural_networks.pptx) | 38 |
+| 5 | [Graph neural networks](slides/CI_Week05_Graph_neural_networks.pptx) | 37 |
+| 6 | [Fuzzy sets](slides/CI_Week06_Fuzzy_sets.pptx) | 36 |
+| 7 | [Fuzzy inference and ANFIS](slides/CI_Week07_Fuzzy_inference_and_ANFIS.pptx) | 36 |
 | – | Midterm | |
-| 8 | [Genetic algorithms](slides/CI_Week08_Genetic_algorithms.pptx) | 48 |
-| 9 | [CMA-ES and multi-objective evolution](slides/CI_Week09_CMA_ES_and_multi_objective_evolution.pptx) | 46 |
-| 10 | [Swarm intelligence: PSO and ACO](slides/CI_Week10_Swarm_intelligence_PSO_and_ACO.pptx) | 45 |
-| 11 | [Federated learning for agents](slides/CI_Week11_Federated_learning_for_agents.pptx) | 48 |
-| 12 | [Small language models in an agent](slides/CI_Week12_Small_language_models_in_an_agent.pptx) | 45 |
-| 13 | [Cognitive architectures, from Soar to CoNSA](slides/CI_Week13_Cognitive_architectures_from_Soar_to_CoNSA.pptx) | 45 |
-| 14 | [Advanced topics and project presentations](slides/CI_Week14_Advanced_topics_and_project_presentations.pptx) | 51 |
+| 8 | [Genetic algorithms](slides/CI_Week08_Genetic_algorithms.pptx) | 40 |
+| 9 | [CMA-ES and multi-objective evolution](slides/CI_Week09_CMA_ES_and_multi_objective_evolution.pptx) | 38 |
+| 10 | [Swarm intelligence: PSO and ACO](slides/CI_Week10_Swarm_intelligence_PSO_and_ACO.pptx) | 37 |
+| 11 | [Federated learning for agents](slides/CI_Week11_Federated_learning_for_agents.pptx) | 40 |
+| 12 | [Small language models in an agent](slides/CI_Week12_Small_language_models_in_an_agent.pptx) | 37 |
+| 13 | [Cognitive architectures, from Soar to CoNSA](slides/CI_Week13_Cognitive_architectures_from_Soar_to_CoNSA.pptx) | 37 |
+| 14 | [Advanced topics and project presentations](slides/CI_Week14_Advanced_topics_and_project_presentations.pptx) | 37 |
 
 All results shown on the slides were computed for the lectures with the CoNSA toolkit and the course's
 made-up agent worlds ([code/agentworlds.py](code/agentworlds.py)).
